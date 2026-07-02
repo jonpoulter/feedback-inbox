@@ -13,7 +13,7 @@ interface StatusFilterBarProps {
 
 export function StatusFilterBar({ value, onChange }: StatusFilterBarProps) {
   return (
-    <div className="filter-bar" role="group" aria-label="Filter by status">
+    <div className="filter-bar status-filter-bar" role="group" aria-label="Filter by status">
       {FILTERS.map((filter) => (
         <button
           key={filter.value}

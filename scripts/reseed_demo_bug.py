@@ -24,6 +24,8 @@ AGENT_API_TESTS = (
     "test_list_and_stats_reviewed_filter_with_no_reviewed_items",
     "test_stats_empty_filtered_set_crashes",
     "test_stats_with_no_matching_items_returns_zero",
+    "test_stats_empty_inbox_returns_zero_percent",
+    "test_stats_reviewed_filter_with_no_reviewed_items",
 )
 
 AGENT_SERVICE_TESTS = (
@@ -31,6 +33,8 @@ AGENT_SERVICE_TESTS = (
     "test_get_stats_empty_set_returns_zero_percent",
     "test_get_stats_reviewed_filter_with_no_matches",
     "test_get_stats_empty_does_not_divide_by_zero",
+    "test_get_stats_empty_inbox_does_not_divide_by_zero",
+    "test_get_stats_reviewed_filter_with_no_reviewed_items",
 )
 
 
