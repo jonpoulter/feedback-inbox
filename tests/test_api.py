@@ -127,3 +127,26 @@ def test_stats_returns_counts(client):
 
     assert response.status_code == 200
     assert response.json() == {"total": 2, "reviewed": 1, "percent_reviewed": 50}
+
+
+def test_unhandled_error_returns_json_500_with_cors_headers(client, monkeypatch):
+    captured = {}
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("kaboom")
+
+    def fake_capture(exc):
+        captured["exc"] = exc
+
+    monkeypatch.setattr("app.main.get_stats", boom)
+    monkeypatch.setattr("app.main.sentry_sdk.capture_exception", fake_capture)
+
+    response = client.get(
+        "/api/stats",
+        headers={"Origin": "http://localhost:5173"},
+    )
+
+    assert response.status_code == 500
+    assert response.json() == {"detail": "Internal Server Error"}
+    assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
+    assert isinstance(captured.get("exc"), RuntimeError)

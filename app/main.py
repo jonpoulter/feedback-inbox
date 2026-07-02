@@ -1,9 +1,13 @@
+import logging
 import os
 
 import sentry_sdk
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
+from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
+from starlette.requests import Request
+from starlette.responses import JSONResponse, Response
 
 from app.db import get_db, init_db
 from app.schemas import (
@@ -33,13 +37,43 @@ if sentry_dsn:
         send_default_pii=True,
     )
 
+logger = logging.getLogger("app.main")
+
 app = FastAPI(title="Feedback Inbox API")
+
+
+class ServerErrorJSONMiddleware(BaseHTTPMiddleware):
+    """Convert unhandled exceptions into JSON 500 responses.
+
+    Starlette's built-in ServerErrorMiddleware runs *outside* CORSMiddleware,
+    so its plain-text 500s reach the browser without CORS headers and surface
+    as an opaque "Failed to fetch" instead of a real error. This middleware is
+    registered inside CORSMiddleware so its JSON response flows back through
+    CORS and gets the appropriate Access-Control-Allow-Origin header. The
+    exception is still forwarded to Sentry so observability is preserved.
+    """
+
+    async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
+        try:
+            return await call_next(request)
+        except Exception as exc:  # noqa: BLE001 - deliberately catch-all
+            sentry_sdk.capture_exception(exc)
+            logger.exception("Unhandled error processing %s %s", request.method, request.url.path)
+            return JSONResponse(
+                status_code=500,
+                content={"detail": "Internal Server Error"},
+            )
+
 
 cors_origins = os.getenv(
     "CORS_ORIGINS",
     "http://localhost:5173",
 ).split(",")
 
+# Order matters: add the error-to-JSON middleware first, then CORS, so that
+# CORSMiddleware ends up *outside* it. Error responses then pass back through
+# CORS and receive the Access-Control-Allow-Origin header.
+app.add_middleware(ServerErrorJSONMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[origin.strip() for origin in cors_origins if origin.strip()],
