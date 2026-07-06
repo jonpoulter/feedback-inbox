@@ -171,9 +171,12 @@
 
 ## Advisory CI workflow (Task 7)
 
-- `.github/workflows/compliance-gate.yml`: `on: workflow_dispatch` + `pull_request`
-  (paths `pyproject.toml`, `frontend/package-lock.json`, `compliance/**`). Advisory —
-  `permissions: contents: read`, not a required check; a FAIL still exits non-zero.
+- `.github/workflows/compliance-gate.yml`: `on: workflow_dispatch` + `pull_request`.
+  The job starts for every PR to `main`, then skips in-job only when the diff cannot
+  affect dependency inventory, policy, or source-code reachability. Watched paths are
+  `pyproject.toml`, `frontend/package-lock.json`, `compliance/**`, `app/**`, and
+  `frontend/src/**`. Advisory — `permissions: contents: read`, not a required check;
+  a FAIL still exits non-zero.
 - **osv-scanner install:** download the pinned v2.4.0 release binary
   `osv-scanner_linux_amd64` and `sudo install -m 0755` it to `/usr/local/bin`
   (`run_scanner` calls the bare `osv-scanner` name). Asset naming is

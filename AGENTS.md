@@ -132,8 +132,8 @@ dormant PASS under SaaS yet agent-gated when distributed.
 - **Env:** `CURSOR_API_KEY` enables Stage 2; unset skips it (verdict-dependent findings → REVIEW).
 - **Exit codes:** `0` pass · `1` agent never started · `2` agent run failed mid-flight · `3` policy FAIL. REVIEW is advisory (does not fail the gate).
 - **CI:** advisory workflow `.github/workflows/compliance-gate.yml` (`workflow_dispatch` +
-  `pull_request` on dependency-manifest / `compliance/**` paths); a FAIL exits non-zero but is
-  not yet a required check.
+  `pull_request`; runs the gate for dependency manifests, `compliance/**`, `app/**`,
+  and `frontend/src/**` changes); a FAIL exits non-zero but is not yet a required check.
 - **Feature docs:** `docs/features/2026-07-03-compliance-gate-*.md`; learnings in
   `context/compliance-gate.md`.
 
