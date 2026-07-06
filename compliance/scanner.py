@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
 from typing import Optional
 
@@ -202,7 +203,7 @@ def _ensure_python_lock(root: Path) -> Optional[Path]:
         return None
     pylock = root / "pylock.toml"
     subprocess.run(
-        ["python", "-m", "pip", "lock", "-e", ".", "-o", str(pylock)],
+        [sys.executable, "-m", "pip", "lock", "-e", ".", "-o", str(pylock)],
         cwd=root,
         check=True,
     )

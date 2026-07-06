@@ -1,11 +1,12 @@
 import json
+import sys
 from pathlib import Path
 
 import pytest
 
 from compliance.models import Finding, Outcome
 from compliance.policy import decide, load_policy
-from compliance.scanner import parse_scanner_output, pre_filter
+from compliance.scanner import _ensure_python_lock, parse_scanner_output, pre_filter
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 POLICY_PATH = Path(__file__).resolve().parent.parent / "compliance" / "policy.yaml"
@@ -147,3 +148,23 @@ def test_pre_filter_routes_all_cves_to_agent(python_findings, policy):
     cves = _by_package(python_findings, "starlette", "cve")
     assert all(c in needs_agent for c in cves)
     assert not any(f.kind == "cve" for f, _ in pre_filter(python_findings, policy)[0])
+
+
+# --- run_scanner: Python lock generation -------------------------------------
+
+
+def test_python_lock_uses_current_interpreter(tmp_path, monkeypatch):
+    (tmp_path / "pyproject.toml").write_text("[project]\nname = 'demo'\nversion = '0.1.0'\n")
+    calls = []
+
+    def fake_run(cmd, cwd, check):
+        calls.append((cmd, cwd, check))
+
+    monkeypatch.setattr("compliance.scanner.subprocess.run", fake_run)
+
+    pylock = _ensure_python_lock(tmp_path)
+
+    assert pylock == tmp_path / "pylock.toml"
+    assert calls == [
+        ([sys.executable, "-m", "pip", "lock", "-e", ".", "-o", str(pylock)], tmp_path, True)
+    ]
