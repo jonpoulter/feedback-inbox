@@ -208,6 +208,16 @@ def test_capture_keeps_first_successful_verdict_on_duplicate_submission():
     assert cap.verdict.scope == "prod"
 
 
+def test_capture_keeps_most_conservative_cve_verdict_on_duplicate_submission():
+    cap = _VerdictCapture(cve())
+    cap.execute({"reachability": "not_reachable", "scope": "dev", "confidence": "high"})
+    cap.execute({"reachability": "reachable", "scope": "prod", "confidence": "high"})
+
+    assert cap.verdict is not None
+    assert cap.verdict.reachability == "reachable"
+    assert cap.verdict.scope == "prod"
+
+
 def test_capture_drops_mitigation_when_not_reachable():
     cap = _VerdictCapture(cve())
     cap.execute(
@@ -257,6 +267,16 @@ def test_capture_records_valid_licence_verdict():
     assert cap.verdict.obligation_triggers is True
 
 
+def test_capture_keeps_most_conservative_licence_verdict_on_duplicate_submission():
+    cap = _VerdictCapture(licence())
+    cap.execute({"obligation_triggers": False, "scope": "dev", "confidence": "high"})
+    cap.execute({"obligation_triggers": True, "scope": "prod", "confidence": "high"})
+
+    assert cap.verdict is not None
+    assert cap.verdict.obligation_triggers is True
+    assert cap.verdict.scope == "prod"
+
+
 def test_cve_and_licence_models_are_distinct():
     assert set(CveVerdictModel.model_fields) >= {"reachability", "mitigation"}
     assert "obligation_triggers" in LicenceVerdictModel.model_fields
@@ -289,9 +309,10 @@ def test_other_cursor_agent_error_is_not_retryable():
 
 def test_non_cursor_error_with_same_text_is_not_retryable():
     # Only the SDK's own startup error type qualifies; look-alike text does not.
-    assert _is_retryable_bridge_error(
-        RuntimeError("Missing value for --tool-callback-auth-token")
-    ) is False
+    assert (
+        _is_retryable_bridge_error(RuntimeError("Missing value for --tool-callback-auth-token"))
+        is False
+    )
 
 
 def test_run_cursor_agent_retries_transient_bridge_error(monkeypatch):
