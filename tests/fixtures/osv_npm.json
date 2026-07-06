@@ -1,0 +1,2872 @@
+{
+  "results": [
+    {
+      "source": {
+        "path": "/Users/jonathanpoulter/Development/7thDomain/feedback-inbox/frontend/package-lock.json",
+        "type": "lockfile"
+      },
+      "packages": [
+        {
+          "package": {
+            "name": "@acemir/cssom",
+            "version": "0.9.31",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@adobe/css-tools",
+            "version": "4.5.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@asamuzakjp/css-color",
+            "version": "5.1.11",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@asamuzakjp/dom-selector",
+            "version": "6.8.1",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@asamuzakjp/generational-cache",
+            "version": "1.0.1",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@asamuzakjp/nwsapi",
+            "version": "2.3.9",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@babel/code-frame",
+            "version": "7.29.7",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@babel/compat-data",
+            "version": "7.29.7",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@babel/core",
+            "version": "7.29.7",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@babel/generator",
+            "version": "7.29.7",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@babel/helper-compilation-targets",
+            "version": "7.29.7",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@babel/helper-globals",
+            "version": "7.29.7",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@babel/helper-module-imports",
+            "version": "7.29.7",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@babel/helper-module-transforms",
+            "version": "7.29.7",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@babel/helper-plugin-utils",
+            "version": "7.29.7",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@babel/helper-string-parser",
+            "version": "7.29.7",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@babel/helper-validator-identifier",
+            "version": "7.29.7",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@babel/helper-validator-option",
+            "version": "7.29.7",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@babel/helpers",
+            "version": "7.29.7",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@babel/parser",
+            "version": "7.29.7",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@babel/plugin-transform-react-jsx-self",
+            "version": "7.29.7",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@babel/plugin-transform-react-jsx-source",
+            "version": "7.29.7",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@babel/runtime",
+            "version": "7.29.7",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@babel/template",
+            "version": "7.29.7",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@babel/traverse",
+            "version": "7.29.7",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@babel/types",
+            "version": "7.29.7",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@bramus/specificity",
+            "version": "2.4.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@csstools/color-helpers",
+            "version": "6.0.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT-0"
+          ],
+          "license_violations": [
+            "MIT-0"
+          ]
+        },
+        {
+          "package": {
+            "name": "@csstools/css-calc",
+            "version": "3.2.1",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@csstools/css-color-parser",
+            "version": "4.1.8",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@csstools/css-parser-algorithms",
+            "version": "4.0.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@csstools/css-syntax-patches-for-csstree",
+            "version": "1.1.5",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT-0"
+          ],
+          "license_violations": [
+            "MIT-0"
+          ]
+        },
+        {
+          "package": {
+            "name": "@csstools/css-tokenizer",
+            "version": "4.0.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@esbuild/aix-ppc64",
+            "version": "0.25.12",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@esbuild/android-arm",
+            "version": "0.25.12",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@esbuild/android-arm64",
+            "version": "0.25.12",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@esbuild/android-x64",
+            "version": "0.25.12",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@esbuild/darwin-arm64",
+            "version": "0.25.12",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@esbuild/darwin-x64",
+            "version": "0.25.12",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@esbuild/freebsd-arm64",
+            "version": "0.25.12",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@esbuild/freebsd-x64",
+            "version": "0.25.12",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@esbuild/linux-arm",
+            "version": "0.25.12",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@esbuild/linux-arm64",
+            "version": "0.25.12",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@esbuild/linux-ia32",
+            "version": "0.25.12",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@esbuild/linux-loong64",
+            "version": "0.25.12",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@esbuild/linux-mips64el",
+            "version": "0.25.12",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@esbuild/linux-ppc64",
+            "version": "0.25.12",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@esbuild/linux-riscv64",
+            "version": "0.25.12",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@esbuild/linux-s390x",
+            "version": "0.25.12",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@esbuild/linux-x64",
+            "version": "0.25.12",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@esbuild/netbsd-arm64",
+            "version": "0.25.12",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@esbuild/netbsd-x64",
+            "version": "0.25.12",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@esbuild/openbsd-arm64",
+            "version": "0.25.12",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@esbuild/openbsd-x64",
+            "version": "0.25.12",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@esbuild/openharmony-arm64",
+            "version": "0.25.12",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@esbuild/sunos-x64",
+            "version": "0.25.12",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@esbuild/win32-arm64",
+            "version": "0.25.12",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@esbuild/win32-ia32",
+            "version": "0.25.12",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@esbuild/win32-x64",
+            "version": "0.25.12",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@exodus/bytes",
+            "version": "1.15.1",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@jridgewell/gen-mapping",
+            "version": "0.3.13",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@jridgewell/remapping",
+            "version": "2.3.5",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@jridgewell/resolve-uri",
+            "version": "3.1.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@jridgewell/sourcemap-codec",
+            "version": "1.5.5",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@jridgewell/trace-mapping",
+            "version": "0.3.31",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@rolldown/pluginutils",
+            "version": "1.0.0-beta.27",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@rollup/rollup-android-arm-eabi",
+            "version": "4.62.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@rollup/rollup-android-arm64",
+            "version": "4.62.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@rollup/rollup-darwin-arm64",
+            "version": "4.62.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@rollup/rollup-darwin-x64",
+            "version": "4.62.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@rollup/rollup-freebsd-arm64",
+            "version": "4.62.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@rollup/rollup-freebsd-x64",
+            "version": "4.62.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@rollup/rollup-linux-arm-gnueabihf",
+            "version": "4.62.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@rollup/rollup-linux-arm-musleabihf",
+            "version": "4.62.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@rollup/rollup-linux-arm64-gnu",
+            "version": "4.62.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@rollup/rollup-linux-arm64-musl",
+            "version": "4.62.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@rollup/rollup-linux-loong64-gnu",
+            "version": "4.62.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@rollup/rollup-linux-loong64-musl",
+            "version": "4.62.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@rollup/rollup-linux-ppc64-gnu",
+            "version": "4.62.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@rollup/rollup-linux-ppc64-musl",
+            "version": "4.62.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@rollup/rollup-linux-riscv64-gnu",
+            "version": "4.62.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@rollup/rollup-linux-riscv64-musl",
+            "version": "4.62.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@rollup/rollup-linux-s390x-gnu",
+            "version": "4.62.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@rollup/rollup-linux-x64-gnu",
+            "version": "4.62.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@rollup/rollup-linux-x64-musl",
+            "version": "4.62.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@rollup/rollup-openbsd-x64",
+            "version": "4.62.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@rollup/rollup-openharmony-arm64",
+            "version": "4.62.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@rollup/rollup-win32-arm64-msvc",
+            "version": "4.62.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@rollup/rollup-win32-ia32-msvc",
+            "version": "4.62.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@rollup/rollup-win32-x64-gnu",
+            "version": "4.62.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@rollup/rollup-win32-x64-msvc",
+            "version": "4.62.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@standard-schema/spec",
+            "version": "1.1.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@testing-library/dom",
+            "version": "10.4.1",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@testing-library/jest-dom",
+            "version": "6.9.1",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@testing-library/react",
+            "version": "16.3.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@types/aria-query",
+            "version": "5.0.4",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@types/babel__core",
+            "version": "7.20.5",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@types/babel__generator",
+            "version": "7.27.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@types/babel__template",
+            "version": "7.4.4",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@types/babel__traverse",
+            "version": "7.28.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@types/chai",
+            "version": "5.2.3",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@types/deep-eql",
+            "version": "4.0.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@types/estree",
+            "version": "1.0.9",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@types/react",
+            "version": "19.2.17",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@types/react-dom",
+            "version": "19.2.3",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@vitejs/plugin-react",
+            "version": "4.7.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@vitest/expect",
+            "version": "4.1.9",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@vitest/mocker",
+            "version": "4.1.9",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@vitest/pretty-format",
+            "version": "4.1.9",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@vitest/runner",
+            "version": "4.1.9",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@vitest/snapshot",
+            "version": "4.1.9",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@vitest/spy",
+            "version": "4.1.9",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "@vitest/utils",
+            "version": "4.1.9",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "agent-base",
+            "version": "7.1.4",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "ansi-regex",
+            "version": "5.0.1",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "ansi-styles",
+            "version": "5.2.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "aria-query",
+            "version": "5.3.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "Apache-2.0"
+          ],
+          "license_violations": [
+            "Apache-2.0"
+          ]
+        },
+        {
+          "package": {
+            "name": "assertion-error",
+            "version": "2.0.1",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "baseline-browser-mapping",
+            "version": "2.10.38",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "Apache-2.0"
+          ],
+          "license_violations": [
+            "Apache-2.0"
+          ]
+        },
+        {
+          "package": {
+            "name": "bidi-js",
+            "version": "1.0.3",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "browserslist",
+            "version": "4.28.4",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "caniuse-lite",
+            "version": "1.0.30001799",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "CC-BY-4.0"
+          ],
+          "license_violations": [
+            "CC-BY-4.0"
+          ]
+        },
+        {
+          "package": {
+            "name": "chai",
+            "version": "6.2.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "convert-source-map",
+            "version": "2.0.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "css-tree",
+            "version": "3.2.1",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "css.escape",
+            "version": "1.5.1",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "cssstyle",
+            "version": "6.2.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "csstype",
+            "version": "3.2.3",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "data-urls",
+            "version": "7.0.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "debug",
+            "version": "4.4.3",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "decimal.js",
+            "version": "10.6.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "dequal",
+            "version": "2.0.3",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "dom-accessibility-api",
+            "version": "0.5.16",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "dom-accessibility-api",
+            "version": "0.6.3",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "electron-to-chromium",
+            "version": "1.5.378",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "ISC"
+          ],
+          "license_violations": [
+            "ISC"
+          ]
+        },
+        {
+          "package": {
+            "name": "entities",
+            "version": "8.0.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "BSD-2-Clause"
+          ],
+          "license_violations": [
+            "BSD-2-Clause"
+          ]
+        },
+        {
+          "package": {
+            "name": "es-module-lexer",
+            "version": "2.1.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "esbuild",
+            "version": "0.25.12",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "escalade",
+            "version": "3.2.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "estree-walker",
+            "version": "3.0.3",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "expect-type",
+            "version": "1.3.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "Apache-2.0"
+          ],
+          "license_violations": [
+            "Apache-2.0"
+          ]
+        },
+        {
+          "package": {
+            "name": "fdir",
+            "version": "6.5.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "fsevents",
+            "version": "2.3.3",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev",
+            "optional"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "gensync",
+            "version": "1.0.0-beta.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "html-encoding-sniffer",
+            "version": "6.0.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "http-proxy-agent",
+            "version": "7.0.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "https-proxy-agent",
+            "version": "7.0.6",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "indent-string",
+            "version": "4.0.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "is-potential-custom-element-name",
+            "version": "1.0.1",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "js-tokens",
+            "version": "4.0.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "jsdom",
+            "version": "28.1.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "jsesc",
+            "version": "3.1.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "json5",
+            "version": "2.2.3",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "lru-cache",
+            "version": "11.5.1",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "BlueOak-1.0.0"
+          ],
+          "license_violations": [
+            "BlueOak-1.0.0"
+          ]
+        },
+        {
+          "package": {
+            "name": "lru-cache",
+            "version": "5.1.1",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "ISC"
+          ],
+          "license_violations": [
+            "ISC"
+          ]
+        },
+        {
+          "package": {
+            "name": "lz-string",
+            "version": "1.5.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "magic-string",
+            "version": "0.30.21",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "mdn-data",
+            "version": "2.27.1",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "CC0-1.0"
+          ],
+          "license_violations": [
+            "CC0-1.0"
+          ]
+        },
+        {
+          "package": {
+            "name": "min-indent",
+            "version": "1.0.1",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "ms",
+            "version": "2.1.3",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "nanoid",
+            "version": "3.3.15",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "node-releases",
+            "version": "2.0.49",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "obug",
+            "version": "2.1.3",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "openpgp",
+            "version": "6.3.1",
+            "ecosystem": "npm"
+          },
+          "licenses": [
+            "LGPL-3.0+"
+          ],
+          "license_violations": [
+            "LGPL-3.0+"
+          ]
+        },
+        {
+          "package": {
+            "name": "parse5",
+            "version": "8.0.1",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "pathe",
+            "version": "2.0.3",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "picocolors",
+            "version": "1.1.1",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "ISC"
+          ],
+          "license_violations": [
+            "ISC"
+          ]
+        },
+        {
+          "package": {
+            "name": "picomatch",
+            "version": "4.0.4",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "postcss",
+            "version": "8.5.15",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "pretty-format",
+            "version": "27.5.1",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "punycode",
+            "version": "2.3.1",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "react",
+            "version": "19.2.7",
+            "ecosystem": "npm"
+          },
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "react-dom",
+            "version": "19.2.7",
+            "ecosystem": "npm"
+          },
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "react-is",
+            "version": "17.0.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "react-refresh",
+            "version": "0.17.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "redent",
+            "version": "3.0.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "require-from-string",
+            "version": "2.0.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "rollup",
+            "version": "4.62.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "saxes",
+            "version": "6.0.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "ISC"
+          ],
+          "license_violations": [
+            "ISC"
+          ]
+        },
+        {
+          "package": {
+            "name": "scheduler",
+            "version": "0.27.0",
+            "ecosystem": "npm"
+          },
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "semver",
+            "version": "6.3.1",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "ISC"
+          ],
+          "license_violations": [
+            "ISC"
+          ]
+        },
+        {
+          "package": {
+            "name": "siginfo",
+            "version": "2.0.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "ISC"
+          ],
+          "license_violations": [
+            "ISC"
+          ]
+        },
+        {
+          "package": {
+            "name": "source-map-js",
+            "version": "1.2.1",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "BSD-3-Clause"
+          ],
+          "license_violations": [
+            "BSD-3-Clause"
+          ]
+        },
+        {
+          "package": {
+            "name": "stackback",
+            "version": "0.0.2",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "std-env",
+            "version": "4.1.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "strip-indent",
+            "version": "3.0.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "symbol-tree",
+            "version": "3.2.4",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "tinybench",
+            "version": "2.9.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "tinyexec",
+            "version": "1.2.4",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "tinyglobby",
+            "version": "0.2.17",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "tinyrainbow",
+            "version": "3.1.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "tldts",
+            "version": "7.4.4",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "tldts-core",
+            "version": "7.4.4",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "tough-cookie",
+            "version": "6.0.1",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "BSD-3-Clause"
+          ],
+          "license_violations": [
+            "BSD-3-Clause"
+          ]
+        },
+        {
+          "package": {
+            "name": "tr46",
+            "version": "6.0.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "typescript",
+            "version": "5.9.3",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "Apache-2.0"
+          ],
+          "license_violations": [
+            "Apache-2.0"
+          ]
+        },
+        {
+          "package": {
+            "name": "undici",
+            "version": "7.28.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "update-browserslist-db",
+            "version": "1.2.3",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "vite",
+            "version": "6.4.3",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "vitest",
+            "version": "4.1.9",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "w3c-xmlserializer",
+            "version": "5.0.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "webidl-conversions",
+            "version": "8.0.1",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "BSD-2-Clause"
+          ],
+          "license_violations": [
+            "BSD-2-Clause"
+          ]
+        },
+        {
+          "package": {
+            "name": "whatwg-mimetype",
+            "version": "5.0.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "whatwg-url",
+            "version": "16.0.1",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "why-is-node-running",
+            "version": "2.3.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "xml-name-validator",
+            "version": "5.0.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "Apache-2.0"
+          ],
+          "license_violations": [
+            "Apache-2.0"
+          ]
+        },
+        {
+          "package": {
+            "name": "xmlchars",
+            "version": "2.2.0",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "MIT"
+          ]
+        },
+        {
+          "package": {
+            "name": "yallist",
+            "version": "3.1.1",
+            "ecosystem": "npm"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "licenses": [
+            "ISC"
+          ],
+          "license_violations": [
+            "ISC"
+          ]
+        }
+      ]
+    }
+  ],
+  "experimental_config": {
+    "licenses": {
+      "summary": true,
+      "allowlist": [
+        "MIT"
+      ]
+    }
+  },
+  "license_summary": [
+    {
+      "name": "MIT",
+      "count": 186
+    },
+    {
+      "name": "ISC",
+      "count": 7
+    },
+    {
+      "name": "Apache-2.0",
+      "count": 5
+    },
+    {
+      "name": "BSD-2-Clause",
+      "count": 2
+    },
+    {
+      "name": "BSD-3-Clause",
+      "count": 2
+    },
+    {
+      "name": "MIT-0",
+      "count": 2
+    },
+    {
+      "name": "BlueOak-1.0.0",
+      "count": 1
+    },
+    {
+      "name": "CC-BY-4.0",
+      "count": 1
+    },
+    {
+      "name": "CC0-1.0",
+      "count": 1
+    },
+    {
+      "name": "LGPL-3.0+",
+      "count": 1
+    }
+  ]
+}

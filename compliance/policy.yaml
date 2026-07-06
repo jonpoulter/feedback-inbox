@@ -1,0 +1,124 @@
+# =============================================================================
+# Compliance gate policy
+# -----------------------------------------------------------------------------
+# Stage 1 (osv-scanner) finds WHAT is present.
+# Stage 2 (Cursor agent) assesses whether it MATTERS in our specific usage.
+# Stage 3 (policy.decide) evaluates the combined result against THIS file.
+#
+# Version-controlled next to the code it governs, so "show me the policy the
+# gate enforced on <date>" is a git query, not a screenshot.
+#
+# Licence trigger model (a licence name is NOT an obligation):
+#   - GPL   -> triggers on DISTRIBUTION of a derivative work. Dormant under a
+#             `saas` ecosystem (nothing conveyed); LIVE under a `distributed`
+#             ecosystem (e.g. a JS bundle shipped to browsers) -> agent-gated.
+#   - LGPL  -> triggers mainly on MODIFICATION or static linking. Same
+#             saas=dormant / distributed=agent-gated split as GPL.
+#   - AGPL / SSPL -> NETWORK interaction is the trigger, so hosting (saas)
+#             triggers it -> pre-decided hard FAIL, any ecosystem.
+#   - Direct vs transitive is only a hint: the real question is whether the
+#     component is INCORPORATED into what we ship/host and used in a triggering
+#     way. Dev/build-only dependencies do not trigger.
+#
+# This is a defensible engineering heuristic, NOT a legal ruling. Genuinely
+# ambiguous cases resolve to REVIEW for a human, never a silent auto-decision.
+# =============================================================================
+
+policy_version: "1.1.0"
+last_reviewed: "2026-07-03"
+
+# How each ecosystem ships determines which copyleft obligations bite.
+#   saas        -> hosted; users never receive the artifact (GPL/LGPL dormant).
+#   distributed -> artifact conveyed to users, e.g. the browser JS bundle.
+distribution_model:
+  python: saas
+  npm: distributed
+
+licenses:
+  # Green-light, no agent triage needed.
+  allowed:
+    - MIT
+    - MIT-0
+    - Apache-2.0
+    - BSD-2-Clause
+    - BSD-3-Clause
+    - ISC
+    - 0BSD
+    - Unlicense
+    - Python-2.0
+    - PSF-2.0
+    - Zlib
+    # Public-domain-equivalent / permissive, no reciprocal obligations.
+    - CC0-1.0
+    - BlueOak-1.0.0
+
+  # Always route to a human regardless of distribution model. Currently empty:
+  # weak/file-level copyleft (MPL/EPL/CDDL) is modelled as `reciprocal` below so
+  # it inherits the saas=dormant / distributed=agent-gated logic. Kept as a seam
+  # for licences that should be human-reviewed irrespective of how we ship.
+  review: []
+
+  restricted:
+    # Network/strong copyleft: hosting triggers it -> pre-decided hard FAIL.
+    network_copyleft:
+      - AGPL-3.0
+      - AGPL-3.0-only
+      - AGPL-3.0-or-later
+      - SSPL-1.0
+    # Reciprocal copyleft: dormant under `saas`, agent-gated under `distributed`.
+    # Includes file-level weak copyleft (MPL/EPL/CDDL): its obligations trigger on
+    # DISTRIBUTION of the covered files, so like GPL/LGPL they are dormant when we
+    # only host (saas) and live when we ship an artifact (distributed).
+    reciprocal:
+      - GPL-2.0
+      - GPL-2.0-only
+      - GPL-2.0-or-later
+      - GPL-3.0
+      - GPL-3.0-only
+      - GPL-3.0-or-later
+      - LGPL-2.1
+      - LGPL-2.1-only
+      - LGPL-2.1-or-later
+      - LGPL-3.0
+      - LGPL-3.0-only
+      - LGPL-3.0-or-later
+      - MPL-2.0
+      - EPL-2.0
+      - CDDL-1.0
+
+  # When a licence cannot be classified, route to a human.
+  unknown_action: review
+
+cve:
+  # CVSS base score -> severity bucket (score >= threshold, highest wins).
+  severity_thresholds:
+    CRITICAL: 9.0
+    HIGH: 7.0
+    MEDIUM: 4.0
+    LOW: 0.1
+
+  # Precedence is fixed in code: ignore_when -> fail_when -> review_when -> default_action.
+  # A rule matches when EVERY key it lists matches (AND); values within a key are OR.
+
+  # Not shipped to production, or provably unreachable -> logged, never blocks.
+  ignore_when:
+    - reachability: [not_reachable]
+    - scope: [dev, test, build]
+
+  fail_when:
+    - severity: [CRITICAL, HIGH]
+      reachability: [reachable, likely_reachable]
+
+  review_when:
+    - severity: [CRITICAL, HIGH]
+      reachability: [unclear]
+    - severity: [MEDIUM]
+      reachability: [reachable, likely_reachable]
+    - severity: [UNKNOWN]
+
+  default_action: review
+
+# Agent fail-worthy verdicts below this confidence are downgraded to REVIEW
+# (a human looks) rather than hard-failing on a shaky assessment.
+# Ordering: low < medium < high.
+confidence_floor: medium
