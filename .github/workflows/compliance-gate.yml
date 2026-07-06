@@ -47,7 +47,13 @@ jobs:
           fi
           base="${{ github.base_ref }}"
           git fetch origin "$base"
-          if git diff --name-only "origin/${base}...HEAD" | grep -qE \
+          # Capture the diff in its own command so a git failure fails the step
+          # (fail closed). Running `git diff ... | grep` directly in the `if`
+          # condition exempts it from `set -e`, so a diff error would be
+          # indistinguishable from "no watched paths changed" and the gate would
+          # be silently skipped with the job green.
+          changed="$(git diff --name-only "origin/${base}...HEAD")"
+          if printf '%s\n' "$changed" | grep -qE \
             '^(pyproject\.toml|frontend/package-lock\.json|compliance/)'; then
             echo "deps=true" >> "$GITHUB_OUTPUT"
           else
