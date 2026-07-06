@@ -12,6 +12,13 @@ build/
 .ruff_cache/
 feedback.db
 
+# Compliance gate: ephemeral Python lock generated at scan time (pip lock)
+pylock.toml
+# Compliance gate: captured report (CI artifact / local runs), any format
+compliance-report-*.txt
+compliance-report-*.md
+compliance-report-*.json
+
 # Frontend
 frontend/node_modules/
 frontend/dist/

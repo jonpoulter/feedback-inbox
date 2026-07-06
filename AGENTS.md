@@ -49,6 +49,7 @@ All backend env vars are optional and fall back to the defaults below. Copy `.en
 | `CORS_ORIGINS` | `http://localhost:5173` | `app/main.py` | Comma-separated allowed CORS origins |
 | `SENTRY_DSN` | _(unset → Sentry off)_ | `app/main.py` | Sentry DSN; empty disables telemetry |
 | `SENTRY_ENVIRONMENT` | `demo` | `app/main.py` | Sentry environment tag |
+| `CURSOR_API_KEY` | _(unset → Stage 2 skipped)_ | `compliance/gate.py` | Cursor SDK auth for compliance-gate agent triage; unset downgrades verdict-dependent findings to REVIEW |
 
 ## Testing
 
@@ -109,6 +110,32 @@ Key paths:
 - `tests/` — backend pytest
 - `frontend/src/**/*.test.tsx` — frontend tests (if present)
 - `scripts/seed.py` — demo data
+- `compliance/` — compliance gate (scanner, agent runner, policy engine, `policy.yaml`)
+- `compliance_gate.py` — gate CLI shim
+- `scripts/seed_compliance_demo.py` — reversible demo-dependency seeding
+
+## Compliance gate
+
+Two-stage dependency-compliance gate (self-contained in `compliance/`, extraction-ready):
+
+1. **Stage 1 — deterministic:** `osv-scanner` (v2.4.0) scans an ephemeral `pylock.toml`
+   (`pip lock`, needs pip ≥ 25.1) plus `frontend/package-lock.json` for CVEs/licences.
+2. **Stage 2 — contextual:** a throwaway read-only Cursor SDK agent (`mode="plan"`) per
+   candidate judges CVE reachability / licence-obligation triggers.
+
+`compliance/policy.yaml` is the single source of truth for allowed/restricted licences and
+CVE severity thresholds, and is **per-ecosystem**: the same licence family is judged against a
+`distribution_model` (e.g. Python = `saas`, npm = `distributed`), so weak-copyleft can be
+dormant PASS under SaaS yet agent-gated when distributed.
+
+- **Run:** `compliance-gate .` (or `python compliance_gate.py .`), `--format text|markdown|json`.
+- **Env:** `CURSOR_API_KEY` enables Stage 2; unset skips it (verdict-dependent findings → REVIEW).
+- **Exit codes:** `0` pass · `1` agent never started · `2` agent run failed mid-flight · `3` policy FAIL. REVIEW is advisory (does not fail the gate).
+- **CI:** advisory workflow `.github/workflows/compliance-gate.yml` (`workflow_dispatch` +
+  `pull_request` on dependency-manifest / `compliance/**` paths); a FAIL exits non-zero but is
+  not yet a required check.
+- **Feature docs:** `docs/features/2026-07-03-compliance-gate-*.md`; learnings in
+  `context/compliance-gate.md`.
 
 ## Cursor Cloud specific instructions
 

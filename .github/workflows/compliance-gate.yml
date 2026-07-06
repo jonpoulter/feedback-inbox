@@ -1,0 +1,99 @@
+name: Compliance gate
+
+# Advisory dependency-compliance gate (osv-scanner + Cursor SDK agent triage +
+# policy.yaml). Intentionally NOT a required status check: a policy FAIL exits
+# non-zero (a visible red X) but does not block merge until it is promoted to a
+# required check in branch protection.
+#
+# Triggers:
+#   * workflow_dispatch — run on demand from the Actions tab.
+#   * pull_request touching a dependency manifest or the gate itself. The gate's
+#     own logic/policy lives under compliance/**, so changes there re-run it even
+#     when no dependency changed.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "pyproject.toml"
+      - "frontend/package-lock.json"
+      - "compliance/**"
+
+permissions:
+  contents: read
+
+jobs:
+  compliance-gate:
+    name: Dependency compliance gate (advisory)
+    runs-on: ubuntu-latest
+    env:
+      # Mapped from the secret at job scope so the step-level `if` below can test
+      # it via the env context (secrets are not directly usable in `if`).
+      CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
+      OSV_SCANNER_VERSION: "2.4.0"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      # PEP 751 `pip lock` (used to produce pylock.toml for osv-scanner) needs pip >= 25.1.
+      - name: Upgrade pip
+        run: python -m pip install --upgrade "pip>=25.1"
+
+      - name: Install compliance extras
+        run: pip install -e ".[compliance]"
+
+      - name: Install osv-scanner
+        run: |
+          curl -sSfL \
+            "https://github.com/google/osv-scanner/releases/download/v${OSV_SCANNER_VERSION}/osv-scanner_linux_amd64" \
+            -o osv-scanner
+          sudo install -m 0755 osv-scanner /usr/local/bin/osv-scanner
+          osv-scanner --version
+
+      - name: Note that Stage 2 (agent triage) will be skipped
+        if: ${{ env.CURSOR_API_KEY == '' }}
+        run: |
+          echo "::notice::CURSOR_API_KEY is not set — Stage 2 agent triage is skipped. \
+          Verdict-dependent findings (CVEs, copyleft under a distributed ecosystem) \
+          downgrade to REVIEW; deterministic FAILs (e.g. AGPL/SSPL) still block."
+
+      # Runs the full pipeline: scan -> pre-filter -> agent fan-out -> policy.
+      # Exit 0 pass, 1 agent-did-not-start, 2 agent-run-failed, 3 policy FAIL.
+      # `tee` keeps the report in the run log AND writes it to a file for the
+      # summary/artifact steps below; `pipefail` preserves the gate's exit code
+      # (tee would otherwise mask a FAIL as success).
+      - name: Run compliance gate
+        id: gate
+        run: |
+          set -o pipefail
+          report="compliance-report-$(date +%F)-${GITHUB_SHA}.md"
+          echo "report=$report" >> "$GITHUB_OUTPUT"
+          python compliance_gate.py . --format markdown | tee "$report"
+
+      # Render the (already-Markdown) report inline on the run's Summary tab.
+      # `always()` so evidence is published even when the gate FAILs above.
+      - name: Publish report to job summary
+        if: always()
+        run: |
+          report="${{ steps.gate.outputs.report }}"
+          {
+            echo "> Commit \`${GITHUB_SHA}\` · [run log](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}) · osv-scanner \`${OSV_SCANNER_VERSION}\`"
+            echo ""
+            cat "$report" 2>/dev/null || echo "(report not generated — gate did not run)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Downloadable per-run copy. Retained 90 days (Actions max); for a durable
+      # audit trail promote to git/object storage later.
+      - name: Upload compliance report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compliance-report-${{ github.sha }}
+          path: ${{ steps.gate.outputs.report }}
+          if-no-files-found: warn
+          retention-days: 90
