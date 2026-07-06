@@ -31,6 +31,21 @@ _REACHABILITY = frozenset(get_args(Reachability))
 _SCOPE = frozenset(get_args(Scope))
 _CONFIDENCE = frozenset(get_args(Confidence))
 _REACHABLE = {"reachable", "likely_reachable"}
+_REACHABILITY_RANK: dict[Optional[Reachability], int] = {
+    None: -1,
+    "not_reachable": 0,
+    "unclear": 1,
+    "likely_reachable": 2,
+    "reachable": 3,
+}
+_SCOPE_RANK: dict[Optional[Scope], int] = {
+    None: -1,
+    "dev": 0,
+    "test": 0,
+    "build": 0,
+    "prod": 1,
+}
+_CONFIDENCE_RANK: dict[Confidence, int] = {"low": 0, "medium": 1, "high": 2}
 
 _DEFAULT_MODEL = "composer-2.5"
 SUBMIT_TOOL = "submit_verdict"
@@ -151,13 +166,83 @@ class _VerdictCapture:
     verdict: Optional[AgentVerdict] = None
 
     def execute(self, args: dict, ctx: object = None) -> str:
-        if self.verdict is not None:
-            return "verdict already recorded"
         if self.finding.kind == "cve":
-            self.verdict = _verdict_from_cve(CveVerdictModel.model_validate(args))
+            verdict = _verdict_from_cve(CveVerdictModel.model_validate(args))
         else:
-            self.verdict = _verdict_from_licence(LicenceVerdictModel.model_validate(args))
+            verdict = _verdict_from_licence(LicenceVerdictModel.model_validate(args))
+        if self.verdict is not None:
+            self.verdict = _merge_duplicate_verdict(self.finding, self.verdict, verdict)
+            return "verdict merged"
+        self.verdict = verdict
         return "verdict recorded"
+
+
+def _merge_duplicate_verdict(
+    finding: Finding, current: AgentVerdict, incoming: AgentVerdict
+) -> AgentVerdict:
+    """Merge duplicate valid tool calls without dropping the riskier signal."""
+
+    if finding.kind == "cve":
+        return _merge_cve_verdict(current, incoming)
+    return _merge_licence_verdict(current, incoming)
+
+
+def _merge_cve_verdict(current: AgentVerdict, incoming: AgentVerdict) -> AgentVerdict:
+    reachability = max(
+        (current.reachability, incoming.reachability),
+        key=lambda value: _REACHABILITY_RANK[value],
+    )
+    scope = max((current.scope, incoming.scope), key=lambda value: _SCOPE_RANK[value])
+    decisive = [
+        verdict for verdict in (current, incoming) if verdict.reachability == reachability
+    ] or [current, incoming]
+    confidence = max(decisive, key=lambda verdict: _CONFIDENCE_RANK[verdict.confidence]).confidence
+    mitigation = _merge_mitigation(reachability, current, incoming)
+    return AgentVerdict(
+        reachability=reachability,
+        scope=scope,
+        confidence=confidence,
+        rationale=_merge_rationale(current, incoming),
+        mitigation=mitigation,
+    )
+
+
+def _merge_licence_verdict(current: AgentVerdict, incoming: AgentVerdict) -> AgentVerdict:
+    obligation_triggers = (
+        current.obligation_triggers is True or incoming.obligation_triggers is True
+    )
+    scope = max((current.scope, incoming.scope), key=lambda value: _SCOPE_RANK[value])
+    decisive = [
+        verdict
+        for verdict in (current, incoming)
+        if verdict.obligation_triggers is obligation_triggers
+    ] or [current, incoming]
+    confidence = max(decisive, key=lambda verdict: _CONFIDENCE_RANK[verdict.confidence]).confidence
+    return AgentVerdict(
+        scope=scope,
+        obligation_triggers=obligation_triggers,
+        confidence=confidence,
+        rationale=_merge_rationale(current, incoming),
+    )
+
+
+def _merge_mitigation(
+    reachability: Optional[Reachability], current: AgentVerdict, incoming: AgentVerdict
+) -> Optional[str]:
+    if reachability not in _REACHABLE:
+        return None
+    for verdict in (incoming, current):
+        if verdict.reachability == reachability and verdict.mitigation:
+            return verdict.mitigation
+    return None
+
+
+def _merge_rationale(current: AgentVerdict, incoming: AgentVerdict) -> str:
+    rationales = []
+    for rationale in (current.rationale, incoming.rationale):
+        if rationale and rationale not in rationales:
+            rationales.append(rationale)
+    return " / ".join(rationales)
 
 
 # --- runner ------------------------------------------------------------------
