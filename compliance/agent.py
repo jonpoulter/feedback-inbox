@@ -46,6 +46,7 @@ _SCOPE_RANK: dict[Optional[Scope], int] = {
     "prod": 1,
 }
 _CONFIDENCE_RANK: dict[Confidence, int] = {"low": 0, "medium": 1, "high": 2}
+_IGNORED_SCOPES = {"dev", "test", "build"}
 
 _DEFAULT_MODEL = "composer-2.5"
 SUBMIT_TOOL = "submit_verdict"
@@ -188,28 +189,52 @@ def _merge_duplicate_verdict(
 
 
 def _merge_cve_verdict(current: AgentVerdict, incoming: AgentVerdict) -> AgentVerdict:
+    verdicts = (current, incoming)
+    policy_rank = max(_cve_policy_rank(verdict) for verdict in verdicts)
+    decisive = [verdict for verdict in verdicts if _cve_policy_rank(verdict) == policy_rank]
+
+    if policy_rank == 0:
+        # Both submissions are ignored by policy for different reasons. Pick one
+        # coherent verdict rather than synthesizing e.g. reachable + prod.
+        selected = max(decisive, key=_cve_informative_key)
+        return AgentVerdict(
+            reachability=selected.reachability,
+            scope=selected.scope,
+            confidence=selected.confidence,
+            rationale=_merge_rationale(current, incoming),
+            mitigation=selected.mitigation,
+        )
+
     reachability = max(
-        (current.reachability, incoming.reachability),
+        (verdict.reachability for verdict in decisive),
         key=lambda value: _REACHABILITY_RANK[value],
     )
-    scope = max((current.scope, incoming.scope), key=lambda value: _SCOPE_RANK[value])
-    if reachability in _REACHABLE:
-        decisive = [
-            verdict for verdict in (current, incoming) if verdict.reachability in _REACHABLE
-        ]
-    else:
-        decisive = [
-            verdict for verdict in (current, incoming) if verdict.reachability == reachability
-        ]
-    decisive = decisive or [current, incoming]
+    scope = max((verdict.scope for verdict in decisive), key=lambda value: _SCOPE_RANK[value])
     confidence = max(decisive, key=lambda verdict: _CONFIDENCE_RANK[verdict.confidence]).confidence
-    mitigation = _merge_mitigation(reachability, current, incoming)
+    mitigation = _merge_mitigation(reachability, *decisive)
     return AgentVerdict(
         reachability=reachability,
         scope=scope,
         confidence=confidence,
         rationale=_merge_rationale(current, incoming),
         mitigation=mitigation,
+    )
+
+
+def _cve_policy_rank(verdict: AgentVerdict) -> int:
+    scope = verdict.scope or "prod"
+    if scope in _IGNORED_SCOPES or verdict.reachability == "not_reachable":
+        return 0
+    if verdict.reachability in _REACHABLE:
+        return 2
+    return 1
+
+
+def _cve_informative_key(verdict: AgentVerdict) -> tuple[int, int, int]:
+    return (
+        _REACHABILITY_RANK[verdict.reachability],
+        _SCOPE_RANK[verdict.scope],
+        _CONFIDENCE_RANK[verdict.confidence],
     )
 
 
@@ -233,11 +258,11 @@ def _merge_licence_verdict(current: AgentVerdict, incoming: AgentVerdict) -> Age
 
 
 def _merge_mitigation(
-    reachability: Optional[Reachability], current: AgentVerdict, incoming: AgentVerdict
+    reachability: Optional[Reachability], *verdicts: AgentVerdict
 ) -> Optional[str]:
     if reachability not in _REACHABLE:
         return None
-    for verdict in (incoming, current):
+    for verdict in reversed(verdicts):
         if verdict.reachability == reachability and verdict.mitigation:
             return verdict.mitigation
     return None
