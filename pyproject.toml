@@ -14,9 +14,6 @@ dependencies = [
     "sqlalchemy>=2.0",
     "pydantic>=2.0",
     "sentry-sdk[fastapi]>=2.0",
-    "borb==3.0.8",  # compliance-demo: AGPL-3.0-or-later (network-copyleft FAIL)
-    "stem==1.8.2",  # compliance-demo: LGPL-3.0 (dormant PASS under saas)
-    "starlette==0.47.1",  # compliance-demo: CVEs in unused multipart/Range paths
 ]
 
 [project.optional-dependencies]
