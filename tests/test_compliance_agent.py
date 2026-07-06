@@ -231,6 +231,16 @@ def test_capture_keeps_cve_fail_confidence_when_reachability_increases():
     assert decide(cve(), cap.verdict, policy) is Outcome.FAIL
 
 
+def test_capture_does_not_synthesize_cve_fail_from_ignored_duplicates():
+    cap = _VerdictCapture(cve())
+    cap.execute({"reachability": "reachable", "scope": "dev", "confidence": "high"})
+    cap.execute({"reachability": "not_reachable", "scope": "prod", "confidence": "high"})
+
+    assert cap.verdict is not None
+    policy = load_policy("compliance/policy.yaml")
+    assert decide(cve(), cap.verdict, policy) is Outcome.PASS
+
+
 def test_capture_drops_mitigation_when_not_reachable():
     cap = _VerdictCapture(cve())
     cap.execute(
