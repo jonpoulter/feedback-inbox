@@ -7,8 +7,9 @@ name: Compliance gate
 #
 # Triggers:
 #   * workflow_dispatch — always run the full gate on the selected branch.
-#   * pull_request to main — always start this job; skip the gate in-job when the
-#     PR diff vs base does not touch pyproject.toml, package-lock.json, or compliance/**.
+#   * pull_request to main — always start this job; skip the gate in-job only
+#     when the PR diff vs base cannot affect dependency inventory, policy, or
+#     source-code reachability.
 on:
   workflow_dispatch:
   pull_request:
@@ -54,7 +55,7 @@ jobs:
           # be silently skipped with the job green.
           changed="$(git diff --name-only "origin/${base}...HEAD")"
           if printf '%s\n' "$changed" | grep -qE \
-            '^(pyproject\.toml|frontend/package-lock\.json|compliance/)'; then
+            '^(pyproject\.toml|frontend/package-lock\.json|compliance/|app/|frontend/src/)'; then
             echo "deps=true" >> "$GITHUB_OUTPUT"
           else
             echo "deps=false" >> "$GITHUB_OUTPUT"
@@ -64,7 +65,7 @@ jobs:
         if: steps.changes.outputs.deps != 'true'
         run: |
           echo "::notice::Compliance gate skipped — this PR does not change \
-          pyproject.toml, frontend/package-lock.json, or compliance/**."
+          dependency manifests, compliance policy/code, or application source."
 
       - name: Set up Python
         if: steps.changes.outputs.deps == 'true'
