@@ -193,9 +193,15 @@ def _merge_cve_verdict(current: AgentVerdict, incoming: AgentVerdict) -> AgentVe
         key=lambda value: _REACHABILITY_RANK[value],
     )
     scope = max((current.scope, incoming.scope), key=lambda value: _SCOPE_RANK[value])
-    decisive = [
-        verdict for verdict in (current, incoming) if verdict.reachability == reachability
-    ] or [current, incoming]
+    if reachability in _REACHABLE:
+        decisive = [
+            verdict for verdict in (current, incoming) if verdict.reachability in _REACHABLE
+        ]
+    else:
+        decisive = [
+            verdict for verdict in (current, incoming) if verdict.reachability == reachability
+        ]
+    decisive = decisive or [current, incoming]
     confidence = max(decisive, key=lambda verdict: _CONFIDENCE_RANK[verdict.confidence]).confidence
     mitigation = _merge_mitigation(reachability, current, incoming)
     return AgentVerdict(

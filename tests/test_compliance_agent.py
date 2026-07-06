@@ -23,7 +23,8 @@ from compliance.agent import (
     parse_verdict,
     run_cursor_agent,
 )
-from compliance.models import Finding
+from compliance.models import Finding, Outcome
+from compliance.policy import decide, load_policy
 
 
 def cve(**kw) -> Finding:
@@ -216,6 +217,18 @@ def test_capture_keeps_most_conservative_cve_verdict_on_duplicate_submission():
     assert cap.verdict is not None
     assert cap.verdict.reachability == "reachable"
     assert cap.verdict.scope == "prod"
+
+
+def test_capture_keeps_cve_fail_confidence_when_reachability_increases():
+    cap = _VerdictCapture(cve())
+    cap.execute({"reachability": "likely_reachable", "scope": "prod", "confidence": "high"})
+    cap.execute({"reachability": "reachable", "scope": "prod", "confidence": "low"})
+
+    assert cap.verdict is not None
+    assert cap.verdict.reachability == "reachable"
+    assert cap.verdict.confidence == "high"
+    policy = load_policy("compliance/policy.yaml")
+    assert decide(cve(), cap.verdict, policy) is Outcome.FAIL
 
 
 def test_capture_drops_mitigation_when_not_reachable():
