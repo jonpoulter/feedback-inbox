@@ -107,3 +107,15 @@ def test_stats_returns_counts(client):
 
     assert response.status_code == 200
     assert response.json() == {"total": 2, "reviewed": 1, "percent_reviewed": 50}
+
+
+def test_trusted_host_is_allowed(client):
+    # Default TestClient host is "testserver" (trusted) -> normal 200.
+    assert client.get("/api/items").status_code == 200
+
+
+def test_untrusted_host_is_rejected(client):
+    # The origin guard reads request.url.hostname and rejects unknown hosts.
+    response = client.get("/api/items", headers={"host": "evil.example"})
+
+    assert response.status_code == 403

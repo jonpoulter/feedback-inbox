@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Internal team feedback inbox"
 readme = "AGENTS.md"
 requires-python = ">=3.11"
+# Production runtime dependencies (dev/compliance extras are optional below).
 dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.32",
