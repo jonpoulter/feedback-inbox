@@ -151,6 +151,8 @@ class _VerdictCapture:
     verdict: Optional[AgentVerdict] = None
 
     def execute(self, args: dict, ctx: object = None) -> str:
+        if self.verdict is not None:
+            return "verdict already recorded"
         if self.finding.kind == "cve":
             self.verdict = _verdict_from_cve(CveVerdictModel.model_validate(args))
         else:

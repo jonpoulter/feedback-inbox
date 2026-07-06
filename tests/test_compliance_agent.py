@@ -198,6 +198,16 @@ def test_capture_records_valid_cve_verdict():
     assert cap.verdict.mitigation == "upgrade starlette to 0.47.2"
 
 
+def test_capture_keeps_first_successful_verdict_on_duplicate_submission():
+    cap = _VerdictCapture(cve())
+    cap.execute({"reachability": "reachable", "scope": "prod", "confidence": "high"})
+    cap.execute({"reachability": "not_reachable", "scope": "dev", "confidence": "high"})
+
+    assert cap.verdict is not None
+    assert cap.verdict.reachability == "reachable"
+    assert cap.verdict.scope == "prod"
+
+
 def test_capture_drops_mitigation_when_not_reachable():
     cap = _VerdictCapture(cve())
     cap.execute(
