@@ -1,22 +1,18 @@
 name: Compliance gate
 
-# Advisory dependency-compliance gate (osv-scanner + Cursor SDK agent triage +
-# policy.yaml). Intentionally NOT a required status check: a policy FAIL exits
-# non-zero (a visible red X) but does not block merge until it is promoted to a
-# required check in branch protection.
+# Dependency-compliance gate (osv-scanner + Cursor SDK agent triage + policy.yaml).
+# Pair with the `compliance_gate` ruleset on main: a FAIL blocks merge; when this
+# PR does not touch watched paths the job exits success without running the gate
+# so the required check is still reported (avoids "Expected — waiting for status").
 #
 # Triggers:
-#   * workflow_dispatch — run on demand from the Actions tab.
-#   * pull_request touching a dependency manifest or the gate itself. The gate's
-#     own logic/policy lives under compliance/**, so changes there re-run it even
-#     when no dependency changed.
+#   * workflow_dispatch — always run the full gate on the selected branch.
+#   * pull_request to main — always start this job; skip the gate in-job when the
+#     PR diff vs base does not touch pyproject.toml, package-lock.json, or compliance/**.
 on:
   workflow_dispatch:
   pull_request:
-    paths:
-      - "pyproject.toml"
-      - "frontend/package-lock.json"
-      - "compliance/**"
+    branches: [main]
 
 permissions:
   contents: read
@@ -38,8 +34,34 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          # Full history so we can diff the PR against its base branch.
+          fetch-depth: 0
+
+      - name: Detect watched path changes
+        id: changes
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "deps=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          base="${{ github.base_ref }}"
+          git fetch origin "$base"
+          if git diff --name-only "origin/${base}...HEAD" | grep -qE \
+            '^(pyproject\.toml|frontend/package-lock\.json|compliance/)'; then
+            echo "deps=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "deps=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Skip — no watched path changes in this PR
+        if: steps.changes.outputs.deps != 'true'
+        run: |
+          echo "::notice::Compliance gate skipped — this PR does not change \
+          pyproject.toml, frontend/package-lock.json, or compliance/**."
 
       - name: Set up Python
+        if: steps.changes.outputs.deps == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -47,9 +69,11 @@ jobs:
 
       # PEP 751 `pip lock` (used to produce pylock.toml for osv-scanner) needs pip >= 25.1.
       - name: Upgrade pip
+        if: steps.changes.outputs.deps == 'true'
         run: python -m pip install --upgrade "pip>=25.1"
 
       - name: Install compliance extras
+        if: steps.changes.outputs.deps == 'true'
         run: pip install -e ".[compliance]"
 
       # Verify the downloaded binary against the digest pinned above BEFORE it is
@@ -57,6 +81,7 @@ jobs:
       # step fails closed (bash runs with `-e`), so upstream asset tampering,
       # mirror/proxy interference, or a corrupted download cannot reach CI.
       - name: Install osv-scanner
+        if: steps.changes.outputs.deps == 'true'
         run: |
           curl -sSfL \
             "https://github.com/google/osv-scanner/releases/download/v${OSV_SCANNER_VERSION}/osv-scanner_linux_amd64" \
@@ -66,7 +91,7 @@ jobs:
           osv-scanner --version
 
       - name: Note that Stage 2 (agent triage) will be skipped
-        if: ${{ env.CURSOR_API_KEY == '' }}
+        if: steps.changes.outputs.deps == 'true' && env.CURSOR_API_KEY == ''
         run: |
           echo "::notice::CURSOR_API_KEY is not set — Stage 2 agent triage is skipped. \
           Verdict-dependent findings (CVEs, copyleft under a distributed ecosystem) \
@@ -78,6 +103,7 @@ jobs:
       # summary/artifact steps below; `pipefail` preserves the gate's exit code
       # (tee would otherwise mask a FAIL as success).
       - name: Run compliance gate
+        if: steps.changes.outputs.deps == 'true'
         id: gate
         run: |
           set -o pipefail
@@ -88,7 +114,7 @@ jobs:
       # Render the (already-Markdown) report inline on the run's Summary tab.
       # `always()` so evidence is published even when the gate FAILs above.
       - name: Publish report to job summary
-        if: always()
+        if: always() && steps.changes.outputs.deps == 'true'
         run: |
           report="${{ steps.gate.outputs.report }}"
           {
@@ -100,7 +126,7 @@ jobs:
       # Downloadable per-run copy. Retained 90 days (Actions max); for a durable
       # audit trail promote to git/object storage later.
       - name: Upload compliance report
-        if: always()
+        if: always() && steps.changes.outputs.deps == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: compliance-report-${{ github.sha }}
