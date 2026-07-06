@@ -54,7 +54,7 @@ jobs:
           # be silently skipped with the job green.
           changed="$(git diff --name-only "origin/${base}...HEAD")"
           if printf '%s\n' "$changed" | grep -qE \
-            '^(pyproject\.toml|frontend/package-lock\.json|compliance/.*|compliance_gate\.py|\.github/workflows/compliance-gate\.yml)$'; then
+            '^(pyproject\.toml|frontend/package-lock\.json|compliance/.*|compliance_gate\.py|\.github/workflows/compliance-gate\.yml|app/.*|frontend/src/.*)$'; then
             echo "deps=true" >> "$GITHUB_OUTPUT"
           else
             echo "deps=false" >> "$GITHUB_OUTPUT"
