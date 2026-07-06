@@ -3,7 +3,6 @@ from pathlib import Path
 
 import pytest
 
-
 WORKFLOW = Path(__file__).resolve().parent.parent / ".github" / "workflows" / "compliance-gate.yml"
 
 
