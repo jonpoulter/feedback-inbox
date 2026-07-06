@@ -1,7 +1,7 @@
 import os
 
 import sentry_sdk
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 
@@ -33,7 +33,33 @@ if sentry_dsn:
         send_default_pii=True,
     )
 
-app = FastAPI(title="Feedback Inbox API")
+# Hosts we treat as first-party for the origin guard below.
+_TRUSTED_HOSTS = {
+    host.strip()
+    for host in os.getenv("TRUSTED_HOSTS", "localhost,127.0.0.1,testserver").split(",")
+    if host.strip()
+}
+
+
+def require_trusted_origin(request: Request) -> None:
+    """Reject requests whose reconstructed origin is not first-party.
+
+    NOTE: this deliberately derives its security decision from ``request.url``,
+    which Starlette rebuilds from the client-controlled Host header and path.
+    That is exactly the anti-pattern behind starlette CVE-2026-54282
+    (``request.url.hostname`` becomes attacker-controlled) and CVE-2026-48710
+    (``request.url.path`` can be poisoned via the Host header). It is kept as a
+    realistic reachable usage for the compliance-gate demo. In production, read
+    the raw ASGI ``scope`` path and validate the Host header server-side instead.
+    """
+
+    if request.url.hostname not in _TRUSTED_HOSTS:
+        raise HTTPException(status_code=403, detail="untrusted host")
+    if request.url.path.startswith("/api/admin"):
+        raise HTTPException(status_code=403, detail="admin area is restricted")
+
+
+app = FastAPI(title="Feedback Inbox API", dependencies=[Depends(require_trusted_origin)])
 
 cors_origins = os.getenv(
     "CORS_ORIGINS",
