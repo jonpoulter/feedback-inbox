@@ -150,6 +150,8 @@
     .type-review { background: rgba(61, 139, 253, 0.15); color: #7eb8ff; }
     .type-merge { background: rgba(61, 214, 140, 0.15); color: #7ee8b0; }
     .type-subagent { background: rgba(167, 139, 250, 0.15); color: #c4b5fd; }
+    .type-pr { background: rgba(61, 139, 253, 0.2); color: #7eb8ff; }
+    .type-gate { background: rgba(245, 166, 35, 0.18); color: var(--amber); }
     .type-other { background: rgba(139, 156, 179, 0.2); color: var(--muted); }
     .event-detail { color: var(--text); word-break: break-word; }
     .event-detail code {
@@ -159,6 +161,26 @@
       padding: 0.1rem 0.35rem;
       border-radius: 3px;
     }
+    .event-detail a { color: var(--accent); text-decoration: none; }
+    .event-detail a:hover { text-decoration: underline; }
+    .event-headline { margin-bottom: 0.4rem; }
+    .kv {
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      gap: 0.15rem 0.75rem;
+      margin-top: 0.35rem;
+      padding: 0.5rem 0.65rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+    .kv-key { color: var(--muted); white-space: nowrap; }
+    .kv-val { word-break: break-word; }
+    .kv-val a { color: var(--accent); }
+    .conclusion-success { color: var(--green); font-weight: 600; }
+    .conclusion-failure { color: var(--red); font-weight: 600; }
+    .conclusion-neutral { color: var(--muted); font-weight: 600; }
     .empty { text-align: center; padding: 3rem; color: var(--muted); }
     .orphan-section h3 {
       font-size: 0.85rem;
@@ -195,6 +217,8 @@
       "dev.subagent.started": { label: "Subagent started", cls: "type-subagent" },
       "dev.review.completed": { label: "Review", cls: "type-review" },
       "dev.merge.completed": { label: "Merge", cls: "type-merge" },
+      "dev.pr.updated": { label: "Pull request", cls: "type-pr" },
+      "dev.gate.completed": { label: "CI / gate check", cls: "type-gate" },
       "SessionStart": { label: "Session start", cls: "type-other" },
       "UserPromptSubmit": { label: "Prompt", cls: "type-intended" },
       "PreToolUse": { label: "Pre-tool", cls: "type-tool" },
@@ -257,6 +281,42 @@
     function sessionId(rec) {
       const p = extractPayload(rec);
       return p.session_id || p.conversation_id || null;
+    }
+
+    /**
+     * GitHub check_run / workflow_run payloads carry an abbreviated PR object
+     * without the body, so they never include the cursor-session marker. Build a
+     * pr_number/head_branch → session_id map from the events that DO carry it
+     * (dev.pr.updated, dev.review.completed) so gate events can be correlated.
+     */
+    function buildPrSessionMap(records) {
+      const prToSession = new Map();
+      const branchToSession = new Map();
+      for (const rec of records) {
+        const p = extractPayload(rec);
+        const sid = p.session_id || p.conversation_id;
+        if (!sid) continue;
+        if (p.pr_number !== undefined && p.pr_number !== null) {
+          prToSession.set(String(p.pr_number), sid);
+        }
+        if (p.head_branch) branchToSession.set(p.head_branch, sid);
+      }
+      return { prToSession, branchToSession };
+    }
+
+    function correlatedSessionId(rec, corr) {
+      const direct = sessionId(rec);
+      if (direct) return direct;
+      if (!corr) return null;
+      const p = extractPayload(rec);
+      if (p.pr_number !== undefined && p.pr_number !== null) {
+        const hit = corr.prToSession.get(String(p.pr_number));
+        if (hit) return hit;
+      }
+      if (p.head_branch && corr.branchToSession.has(p.head_branch)) {
+        return corr.branchToSession.get(p.head_branch);
+      }
+      return null;
     }
 
     /** Map child subagent conversation ids → parent session ids from subagentStart events. */
@@ -342,6 +402,34 @@
       } catch { return iso; }
     }
 
+    function prettyKey(k) {
+      return String(k).replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+    }
+
+    function renderValue(value) {
+      const sv = String(value);
+      if (/^https?:\/\//.test(sv)) {
+        return `<a href="${escapeHtml(sv)}" target="_blank" rel="noopener">${escapeHtml(sv)}</a>`;
+      }
+      return `<code>${escapeHtml(sv)}</code>`;
+    }
+
+    /** Render a payload as a key/value grid; hidden keys are skipped. */
+    function renderKvPairs(payload, hideKeys = []) {
+      const hidden = new Set(hideKeys);
+      const rows = Object.entries(payload)
+        .filter(([k, v]) => !hidden.has(k) && v !== null && v !== undefined && v !== "")
+        .map(([k, v]) => `<span class="kv-key">${escapeHtml(prettyKey(k))}</span><span class="kv-val">${renderValue(v)}</span>`)
+        .join("");
+      return `<div class="kv">${rows}</div>`;
+    }
+
+    function conclusionClass(conclusion) {
+      if (conclusion === "success") return "conclusion-success";
+      if (conclusion === "failure" || conclusion === "timed_out" || conclusion === "cancelled") return "conclusion-failure";
+      return "conclusion-neutral";
+    }
+
     function eventDetail(name, payload) {
       if (name === "dev.work.intended" || name === "UserPromptSubmit") {
         const prompt = payload.prompt || "";
@@ -370,6 +458,22 @@
       if (name === "dev.merge.completed") {
         return `${escapeHtml(payload.merged_by)} merged <code>${escapeHtml(payload.ref)}</code> @ <code>${escapeHtml((payload.sha || "").slice(0, 8))}</code>`;
       }
+      if (name === "dev.pr.updated") {
+        const num = (payload.pr_number !== undefined && payload.pr_number !== null) ? `#${payload.pr_number}` : "";
+        const action = payload.action || "updated";
+        const branch = payload.head_branch ? ` on <code>${escapeHtml(payload.head_branch)}</code>` : "";
+        const link = payload.pr_url ? ` — <a href="${escapeHtml(payload.pr_url)}" target="_blank" rel="noopener">open on GitHub</a>` : "";
+        const headline = `<div class="event-headline"><strong>Pull request ${escapeHtml(num)} ${escapeHtml(action)}</strong>${branch}${link}</div>`;
+        return headline + renderKvPairs(payload);
+      }
+      if (name === "dev.gate.completed") {
+        const gate = payload.gate_name || "Gate check";
+        const concl = payload.conclusion || "completed";
+        const cat = payload.gate_category ? ` <span style="color:var(--muted)">(${escapeHtml(payload.gate_category)})</span>` : "";
+        const link = payload.pr_url ? ` — <a href="${escapeHtml(payload.pr_url)}" target="_blank" rel="noopener">open on GitHub</a>` : "";
+        const headline = `<div class="event-headline"><strong>${escapeHtml(gate)}</strong> → <span class="${conclusionClass(concl)}">${escapeHtml(concl)}</span>${cat}${link}</div>`;
+        return headline + renderKvPairs(payload);
+      }
       return escapeHtml(JSON.stringify(payload).slice(0, 120));
     }
 
@@ -390,6 +494,7 @@
       const reviews = names.filter(n => n === "dev.review.completed").length;
       const merges = names.filter(n => n === "dev.merge.completed").length;
       const subagents = names.filter(n => n === "dev.subagent.started").length;
+      const gates = names.filter(n => n === "dev.gate.completed").length;
       document.getElementById("kpis").innerHTML = [
         { label: "Events", value: records.length },
         { label: "Sessions", value: rootSessions.size },
@@ -397,16 +502,18 @@
         { label: "Tool calls", value: tools },
         { label: "Subagents", value: subagents },
         { label: "Reviews", value: reviews },
+        { label: "Gates", value: gates },
         { label: "Merges", value: merges },
       ].map(k => `<div class="kpi"><div class="label">${k.label}</div><div class="value">${k.value}</div></div>`).join("");
     }
 
     function renderSessions(records) {
       const childToParent = buildSubagentParentMap(records);
+      const corr = buildPrSessionMap(records);
       const bySession = new Map();
       const orphans = [];
       for (const rec of records) {
-        const rawSid = sessionId(rec);
+        const rawSid = correlatedSessionId(rec, corr);
         if (rawSid) {
           const sid = resolveRootSessionId(rawSid, childToParent);
           if (!bySession.has(sid)) bySession.set(sid, []);
