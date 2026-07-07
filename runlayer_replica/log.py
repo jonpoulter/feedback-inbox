@@ -90,8 +90,7 @@ class AuditLog:
         event_body = {"event_type": event_type, "event": event}
         with self._lock:
             self._reset_if_log_missing()
-            if self._read_error:
-                self._refresh_state_from_disk()
+            self._refresh_state_from_disk()
             if self._read_error:
                 raise RuntimeError(f"audit log is corrupt: {self._read_error}")
             record_hash = compute_hash(self._prev_hash, event_body)
