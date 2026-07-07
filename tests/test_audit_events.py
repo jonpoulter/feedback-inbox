@@ -2,6 +2,7 @@
 
 from audit.events import (
     AGENT_COMPLETED,
+    AGENT_RESPONDED,
     FILE_CHANGED,
     MERGE_COMPLETED,
     REVIEW_COMPLETED,
@@ -55,7 +56,7 @@ def test_agent_and_user_identity_present_on_all_events():
         "command": "pytest -q",
         "file_path": "app/main.py",
     }
-    for hook in ("beforeShellExecution", "afterFileEdit", "stop"):
+    for hook in ("beforeShellExecution", "afterFileEdit", "afterAgentResponse", "stop"):
         _, props = map_hook_payload(hook, payload)
         assert props["user_email"] == "dev@example.com"
         assert props["agent_model"] == "gpt-5.5"
@@ -88,6 +89,25 @@ def test_map_after_file_edit():
     name, props = map_hook_payload("afterFileEdit", payload)
     assert name == FILE_CHANGED
     assert props["file_path"] == "app/main.py"
+
+
+def test_map_after_agent_response():
+    payload = {
+        "conversation_id": "conv-1",
+        "generation_id": "gen-1",
+        "text": "Fixed the XSS by escaping tool_name.",
+    }
+    name, props = map_hook_payload("afterAgentResponse", payload)
+    assert name == AGENT_RESPONDED
+    assert props["response"] == "Fixed the XSS by escaping tool_name."
+    assert "truncated" not in props
+
+
+def test_map_after_agent_response_truncates_long_text():
+    payload = {"conversation_id": "conv-1", "text": "x" * 20_000}
+    _, props = map_hook_payload("afterAgentResponse", payload)
+    assert len(props["response"]) == 16_000
+    assert props["truncated"] is True
 
 
 def test_map_stop():

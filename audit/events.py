@@ -9,6 +9,7 @@ WORK_INTENDED = "dev.work.intended"
 TOOL_USED = "dev.tool.used"
 FILE_CHANGED = "dev.file.changed"
 AGENT_COMPLETED = "dev.agent.completed"
+AGENT_RESPONDED = "dev.agent.responded"
 SUBAGENT_STARTED = "dev.subagent.started"
 REVIEW_COMPLETED = "dev.review.completed"
 MERGE_COMPLETED = "dev.merge.completed"
@@ -17,11 +18,15 @@ PR_UPDATED = "dev.pr.updated"
 
 SOURCE_MANUAL_CLI = "manual_cli"
 
+# Cap stored assistant text so a single turn cannot balloon the append-only log.
+_MAX_RESPONSE_CHARS = 16_000
+
 CURSOR_HOOK_TO_EVENT: dict[str, str] = {
     "beforeSubmitPrompt": WORK_INTENDED,
     "beforeShellExecution": TOOL_USED,
     "beforeMCPExecution": TOOL_USED,
     "afterFileEdit": FILE_CHANGED,
+    "afterAgentResponse": AGENT_RESPONDED,
     "subagentStart": SUBAGENT_STARTED,
     "stop": AGENT_COMPLETED,
 }
@@ -97,6 +102,15 @@ def map_hook_payload(hook_event: str, payload: dict[str, Any]) -> tuple[str, dic
     if hook_event == "afterFileEdit":
         base["file_path"] = payload.get("file_path") or payload.get("path") or ""
         return FILE_CHANGED, base
+
+    if hook_event == "afterAgentResponse":
+        text = str(payload.get("text") or payload.get("response") or "")
+        if len(text) > _MAX_RESPONSE_CHARS:
+            base["response"] = text[:_MAX_RESPONSE_CHARS]
+            base["truncated"] = True
+        else:
+            base["response"] = text
+        return AGENT_RESPONDED, base
 
     if hook_event == "stop":
         base["status"] = payload.get("status") or "completed"

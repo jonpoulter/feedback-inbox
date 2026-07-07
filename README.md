@@ -77,6 +77,7 @@ publishes lifecycle events to the replica (fail-open — hooks never block the a
 | `beforeShellExecution` | `dev.tool.used` | Shell command, session id |
 | `beforeMCPExecution` | `dev.tool.used` | MCP tool name / args, session id |
 | `afterFileEdit` | `dev.file.changed` | File path edited |
+| `afterAgentResponse` | `dev.agent.responded` | Assistant message text for the turn |
 | `stop` | `dev.agent.completed` | Session id, completion status |
 
 These run on every agent turn in the IDE. They do **not** include GitHub PR review or

@@ -147,6 +147,7 @@
     .type-tool { background: rgba(167, 139, 250, 0.2); color: var(--purple); }
     .type-file { background: rgba(245, 166, 35, 0.2); color: var(--amber); }
     .type-complete { background: rgba(61, 214, 140, 0.2); color: var(--green); }
+    .type-response { background: rgba(94, 234, 212, 0.18); color: #5eead4; }
     .type-review { background: rgba(61, 139, 253, 0.15); color: #7eb8ff; }
     .type-merge { background: rgba(61, 214, 140, 0.15); color: #7ee8b0; }
     .type-subagent { background: rgba(167, 139, 250, 0.15); color: #c4b5fd; }
@@ -214,6 +215,7 @@
       "dev.tool.used": { label: "Tool used", cls: "type-tool" },
       "dev.file.changed": { label: "File changed", cls: "type-file" },
       "dev.agent.completed": { label: "Agent completed", cls: "type-complete" },
+      "dev.agent.responded": { label: "Agent response", cls: "type-response" },
       "dev.subagent.started": { label: "Subagent started", cls: "type-subagent" },
       "dev.review.completed": { label: "Review", cls: "type-review" },
       "dev.merge.completed": { label: "Merge", cls: "type-merge" },
@@ -223,6 +225,7 @@
       "UserPromptSubmit": { label: "Prompt", cls: "type-intended" },
       "PreToolUse": { label: "Pre-tool", cls: "type-tool" },
       "PostToolUse": { label: "Post-tool", cls: "type-tool" },
+      "AgentResponse": { label: "Agent response", cls: "type-response" },
       "Stop": { label: "Stop", cls: "type-complete" },
     };
 
@@ -430,15 +433,26 @@
       return "conclusion-neutral";
     }
 
+    function previewText(text, maxLen = 200) {
+      const s = String(text ?? "");
+      return s.length > maxLen ? s.slice(0, maxLen) + "…" : s;
+    }
+
     function eventDetail(name, payload) {
       if (name === "dev.work.intended" || name === "UserPromptSubmit") {
-        const prompt = payload.prompt || "";
-        const preview = prompt.length > 200 ? prompt.slice(0, 200) + "…" : prompt;
-        return escapeHtml(preview);
+        return escapeHtml(previewText(payload.prompt || ""));
+      }
+      if (name === "dev.agent.responded" || name === "AgentResponse") {
+        const resp = payload.response || payload.text || "";
+        const preview = escapeHtml(previewText(resp));
+        const note = payload.truncated
+          ? ` <span style="color:var(--muted)">(stored response truncated)</span>`
+          : "";
+        return preview + note;
       }
       if (name === "dev.tool.used" || name === "PreToolUse") {
         const cmd = payload.command || JSON.stringify(payload.tool_input || payload.input || "");
-        return `<code>${escapeHtml(String(cmd).slice(0, 120))}</code> <span style="color:var(--muted)">(${payload.tool_name || "tool"})</span>`;
+        return `<code>${escapeHtml(String(cmd).slice(0, 120))}</code> <span style="color:var(--muted)">(${escapeHtml(payload.tool_name || "tool")})</span>`;
       }
       if (name === "dev.file.changed") {
         return `<code>${escapeHtml(payload.file_path || "")}</code>`;
@@ -492,6 +506,7 @@
       }
       const users = new Set(records.map(r => extractPayload(r).user_email).filter(Boolean));
       const tools = names.filter(n => n === "dev.tool.used" || n === "PreToolUse").length;
+      const responses = names.filter(n => n === "dev.agent.responded" || n === "AgentResponse").length;
       const reviews = names.filter(n => n === "dev.review.completed").length;
       const merges = names.filter(n => n === "dev.merge.completed").length;
       const subagents = names.filter(n => n === "dev.subagent.started").length;
@@ -501,6 +516,7 @@
         { label: "Sessions", value: rootSessions.size },
         { label: "Users", value: users.size },
         { label: "Tool calls", value: tools },
+        { label: "Responses", value: responses },
         { label: "Subagents", value: subagents },
         { label: "Reviews", value: reviews },
         { label: "Gates", value: gates },
@@ -576,7 +592,7 @@
           html += `<div class="event-row${isSubagentEvent ? " subagent-event" : ""}">
             <div class="event-time">${formatTime(rec.received_at)}<br><span style="opacity:0.6">#${rec.seq}</span></div>
             <div>
-              <span class="event-type ${meta.cls}">${meta.label}</span>${subagentBadge}
+              <span class="event-type ${meta.cls}">${escapeHtml(meta.label)}</span>${subagentBadge}
               <div class="event-detail">${eventDetail(name, payload)}</div>
             </div>
           </div>`;
@@ -592,7 +608,7 @@
           const meta = EVENT_LABELS[name] || { label: name, cls: "type-other" };
           html += `<div class="session-card"><div class="event-row">
             <div class="event-time">${formatTime(rec.received_at)}</div>
-            <div><span class="event-type ${meta.cls}">${meta.label}</span>
+            <div><span class="event-type ${meta.cls}">${escapeHtml(meta.label)}</span>
             <div class="event-detail">${eventDetail(name, extractPayload(rec))}</div></div>
           </div></div>`;
         }

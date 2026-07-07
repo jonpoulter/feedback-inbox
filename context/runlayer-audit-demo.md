@@ -78,7 +78,7 @@ Cursor hooks have **no dedicated agent-id** field, so `agent_model` (the model n
 closest stable identifier of the agent. The viewer surfaces `user_email` and `agent_model` in
 each session header plus a "Users" KPI.
 
-**Caveat:** `beforeSubmitPrompt`, `beforeMCPExecution`, and `stop` do not fire for cloud
+**Caveat:** `beforeSubmitPrompt`, `afterAgentResponse`, `beforeMCPExecution`, and `stop` do not fire for cloud
 agents, and `user_email` may be `null`, so identity fields can be empty for some events.
 
 ## Switching to real Runlayer
