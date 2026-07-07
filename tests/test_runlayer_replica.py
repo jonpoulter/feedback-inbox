@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+import pytest
+
 from runlayer_replica.log import GENESIS_HASH, AuditLog, compute_hash, verify_chain
 
 
@@ -78,6 +80,19 @@ def test_append_recovers_after_corrupt_log_is_repaired(tmp_path: Path):
     records = log.read_all()
     ok, err = verify_chain(records)
     assert ok, err
+
+
+def test_append_rejects_unnoticed_corrupt_tail(tmp_path: Path):
+    log_path = tmp_path / "audit-log.jsonl"
+    log = AuditLog(log_path)
+    log.append("hook_event", {"n": 1})
+    valid_log = log_path.read_text(encoding="utf-8")
+    log_path.write_text(valid_log + '{"truncated":', encoding="utf-8")
+
+    with pytest.raises(RuntimeError, match="audit log is corrupt: line 2: invalid JSON"):
+        log.append("hook_event", {"n": 2})
+
+    assert log_path.read_text(encoding="utf-8") == valid_log + '{"truncated":'
 
 
 def test_delete_log_resets_chain(tmp_path: Path):
