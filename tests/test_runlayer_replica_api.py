@@ -81,8 +81,12 @@ def test_raw_log_endpoint(client: TestClient):
 
 
 def test_sdk_emit_event_against_replica(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    """Real runlayer-hooks-sdk publishes to the local replica."""
-    from runlayer_sdk import RunlayerClient
+    """Real runlayer-hooks-sdk publishes to the local replica.
+
+    Requires the optional ``audit`` extra (``runlayer-hooks-sdk``); skipped when
+    that dependency is not installed (e.g. CI installs only ``[dev,compliance]``).
+    """
+    RunlayerClient = pytest.importorskip("runlayer_sdk").RunlayerClient
 
     log_path = tmp_path / "audit-log.jsonl"
     monkeypatch.setattr(replica_server, "LOG_PATH", log_path)

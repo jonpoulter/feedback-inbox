@@ -21,7 +21,7 @@ jobs:
           cache: pip
 
       - name: Install backend dependencies
-        run: pip install -e ".[dev,compliance]"
+        run: pip install -e ".[dev,compliance,audit]"
 
       - name: Run backend tests
         run: pytest
