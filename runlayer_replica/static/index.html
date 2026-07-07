@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Runlayer ROI &amp; Observability — Local Replica</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --border: #2d3a4f;
+      --text: #e7ecf3;
+      --muted: #8b9cb3;
+      --accent: #3d8bfd;
+      --green: #3dd68c;
+      --amber: #f5a623;
+      --red: #f56565;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    header h1 { font-size: 1.25rem; font-weight: 600; }
+    header p { color: var(--muted); font-size: 0.875rem; }
+    .badge {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.25rem 0.75rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    main { max-width: 1100px; margin: 0 auto; padding: 1.5rem 2rem 3rem; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+    }
+    .kpi .label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .value { font-size: 1.75rem; font-weight: 700; margin-top: 0.25rem; }
+    .toolbar {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 0.5rem 1rem;
+      font-size: 0.875rem;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    button:hover { opacity: 0.9; }
+    button.secondary { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+    .chain-status {
+      font-size: 0.875rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+    }
+    .chain-status.ok { background: rgba(61, 214, 140, 0.15); color: var(--green); }
+    .chain-status.fail { background: rgba(245, 101, 101, 0.15); color: var(--red); }
+    .chain-status.pending { color: var(--muted); }
+    .sessions { display: flex; flex-direction: column; gap: 1rem; }
+    .session-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .session-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .session-header h2 { font-size: 0.95rem; font-weight: 600; }
+    .session-id { font-family: ui-monospace, monospace; font-size: 0.8rem; color: var(--accent); word-break: break-all; }
+    .session-meta { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
+    .timeline { padding: 0.5rem 0; }
+    .event-row {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 0.75rem;
+      padding: 0.65rem 1.25rem;
+      border-bottom: 1px solid rgba(45, 58, 79, 0.5);
+      font-size: 0.875rem;
+    }
+    .event-row:last-child { border-bottom: none; }
+    .event-row.subagent-event {
+      border-left: 3px solid var(--purple);
+      padding-left: calc(1.25rem - 3px);
+      background: rgba(167, 139, 250, 0.04);
+    }
+    .subagent-badge {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 0.1rem 0.4rem;
+      border-radius: 3px;
+      background: rgba(167, 139, 250, 0.2);
+      color: var(--purple);
+      margin-left: 0.35rem;
+      vertical-align: middle;
+    }
+    .event-time { color: var(--muted); font-size: 0.75rem; font-family: ui-monospace, monospace; }
+    .event-type {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      margin-bottom: 0.25rem;
+    }
+    .type-intended { background: rgba(61, 139, 253, 0.2); color: var(--accent); }
+    .type-tool { background: rgba(167, 139, 250, 0.2); color: var(--purple); }
+    .type-file { background: rgba(245, 166, 35, 0.2); color: var(--amber); }
+    .type-complete { background: rgba(61, 214, 140, 0.2); color: var(--green); }
+    .type-review { background: rgba(61, 139, 253, 0.15); color: #7eb8ff; }
+    .type-merge { background: rgba(61, 214, 140, 0.15); color: #7ee8b0; }
+    .type-subagent { background: rgba(167, 139, 250, 0.15); color: #c4b5fd; }
+    .type-other { background: rgba(139, 156, 179, 0.2); color: var(--muted); }
+    .event-detail { color: var(--text); word-break: break-word; }
+    .event-detail code {
+      font-family: ui-monospace, monospace;
+      font-size: 0.8rem;
+      background: var(--bg);
+      padding: 0.1rem 0.35rem;
+      border-radius: 3px;
+    }
+    .empty { text-align: center; padding: 3rem; color: var(--muted); }
+    .orphan-section h3 {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 2rem 0 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>ROI &amp; Observability</h1>
+      <p>Local Runlayer replica — append-only audit log</p>
+    </div>
+    <span class="badge" id="last-updated">Loading…</span>
+  </header>
+  <main>
+    <div class="kpis" id="kpis"></div>
+    <div class="toolbar">
+      <button type="button" id="verify-btn">Verify chain</button>
+      <button type="button" class="secondary" id="refresh-btn">Refresh now</button>
+      <span class="chain-status pending" id="chain-status">Chain not verified</span>
+    </div>
+    <div id="content"><p class="empty">Waiting for audit events…</p></div>
+  </main>
+  <script>
+    const EVENT_LABELS = {
+      "dev.work.intended": { label: "Intended work", cls: "type-intended" },
+      "dev.tool.used": { label: "Tool used", cls: "type-tool" },
+      "dev.file.changed": { label: "File changed", cls: "type-file" },
+      "dev.agent.completed": { label: "Agent completed", cls: "type-complete" },
+      "dev.subagent.started": { label: "Subagent started", cls: "type-subagent" },
+      "dev.review.completed": { label: "Review", cls: "type-review" },
+      "dev.merge.completed": { label: "Merge", cls: "type-merge" },
+      "SessionStart": { label: "Session start", cls: "type-other" },
+      "UserPromptSubmit": { label: "Prompt", cls: "type-intended" },
+      "PreToolUse": { label: "Pre-tool", cls: "type-tool" },
+      "PostToolUse": { label: "Post-tool", cls: "type-tool" },
+      "Stop": { label: "Stop", cls: "type-complete" },
+    };
+
+    const GENESIS = "0".repeat(64);
+
+    function sortKeysDeep(obj) {
+      if (obj === null || typeof obj !== "object" || Array.isArray(obj)) return obj;
+      const sorted = {};
+      for (const k of Object.keys(obj).sort()) {
+        sorted[k] = sortKeysDeep(obj[k]);
+      }
+      return sorted;
+    }
+
+    function canonicalJson(obj) {
+      return JSON.stringify(sortKeysDeep(obj));
+    }
+
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function verifyChain(records) {
+      let prev = GENESIS;
+      for (const rec of records) {
+        if (rec.prev_hash !== prev) {
+          return { ok: false, msg: `seq ${rec.seq}: prev_hash mismatch` };
+        }
+        const body = { event_type: rec.event_type, event: rec.event };
+        const expected = await sha256Hex(`${prev}:${canonicalJson(body)}`);
+        if (rec.hash !== expected) {
+          return { ok: false, msg: `seq ${rec.seq}: hash mismatch (tampered?)` };
+        }
+        prev = rec.hash;
+      }
+      return { ok: true, msg: `Chain intact (${records.length} entries)` };
+    }
+
+    function parseJsonl(text) {
+      return text.trim().split("\n").filter(Boolean).map(line => {
+        try { return JSON.parse(line); } catch { return null; }
+      }).filter(Boolean);
+    }
+
+    function extractEventName(rec) {
+      const ev = rec.event || {};
+      return ev.event_name || ev.eventName || rec.event_type || "unknown";
+    }
+
+    function extractPayload(rec) {
+      const ev = rec.event || {};
+      return ev.payload || ev;
+    }
+
+    function sessionId(rec) {
+      const p = extractPayload(rec);
+      return p.session_id || p.conversation_id || null;
+    }
+
+    /** Map child subagent conversation ids → parent session ids from subagentStart events. */
+    function buildSubagentParentMap(records) {
+      const childToParent = new Map();
+      for (const rec of records) {
+        if (extractEventName(rec) !== "dev.subagent.started") continue;
+        const p = extractPayload(rec);
+        const child = p.subagent_session_id || p.subagent_id;
+        const parent = p.parent_session_id || p.session_id;
+        if (child && parent) childToParent.set(child, parent);
+      }
+      inferOrphanSubagentParents(records, childToParent);
+      return childToParent;
+    }
+
+    /**
+     * Fallback for logs captured before subagentStart was hooked: fold child-only
+     * sessions (no intended work) that occur between a parent's prompt and stop.
+     */
+    function inferOrphanSubagentParents(records, childToParent) {
+      const byRawSession = new Map();
+      for (const rec of records) {
+        const sid = sessionId(rec);
+        if (!sid) continue;
+        if (!byRawSession.has(sid)) byRawSession.set(sid, []);
+        byRawSession.get(sid).push(rec);
+      }
+
+      for (const [childSid, events] of byRawSession) {
+        if (childToParent.has(childSid)) continue;
+        const hasIntended = events.some(r =>
+          extractEventName(r) === "dev.work.intended" || extractEventName(r) === "UserPromptSubmit"
+        );
+        if (hasIntended) continue;
+
+        const childStart = events[0]?.received_at;
+        const childEnd = events[events.length - 1]?.received_at;
+        const childWorkspace = extractPayload(events[0]).workspace;
+        const childUser = extractPayload(events[0]).user_email;
+        if (!childStart) continue;
+
+        for (const [parentSid, parentEvents] of byRawSession) {
+          if (parentSid === childSid || childToParent.has(childSid)) continue;
+          const intended = parentEvents.find(r =>
+            extractEventName(r) === "dev.work.intended" || extractEventName(r) === "UserPromptSubmit"
+          );
+          if (!intended) continue;
+
+          const parentStart = intended.received_at;
+          const parentStop = parentEvents.find(r =>
+            extractEventName(r) === "dev.agent.completed" || extractEventName(r) === "Stop"
+          );
+          const parentEnd = parentStop?.received_at;
+          if (!parentStart || childStart < parentStart) continue;
+          if (parentEnd && childEnd > parentEnd) continue;
+
+          const parentWorkspace = extractPayload(intended).workspace;
+          const parentUser = extractPayload(intended).user_email;
+          if (childWorkspace && parentWorkspace && childWorkspace !== parentWorkspace) continue;
+          if (childUser && parentUser && childUser !== parentUser) continue;
+
+          childToParent.set(childSid, parentSid);
+          break;
+        }
+      }
+    }
+
+    function resolveRootSessionId(sid, childToParent) {
+      let current = sid;
+      const seen = new Set();
+      while (childToParent.has(current) && !seen.has(current)) {
+        seen.add(current);
+        current = childToParent.get(current);
+      }
+      return current;
+    }
+
+    function formatTime(iso) {
+      if (!iso) return "—";
+      try {
+        return new Date(iso).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      } catch { return iso; }
+    }
+
+    function eventDetail(name, payload) {
+      if (name === "dev.work.intended" || name === "UserPromptSubmit") {
+        const prompt = payload.prompt || "";
+        return prompt.length > 200 ? prompt.slice(0, 200) + "…" : prompt;
+      }
+      if (name === "dev.tool.used" || name === "PreToolUse") {
+        const cmd = payload.command || JSON.stringify(payload.tool_input || payload.input || "");
+        return `<code>${escapeHtml(String(cmd).slice(0, 120))}</code> <span style="color:var(--muted)">(${payload.tool_name || "tool"})</span>`;
+      }
+      if (name === "dev.file.changed") {
+        return `<code>${escapeHtml(payload.file_path || "")}</code>`;
+      }
+      if (name === "dev.agent.completed" || name === "Stop") {
+        return `Status: <strong>${escapeHtml(payload.status || "completed")}</strong>`;
+      }
+      if (name === "dev.subagent.started") {
+        const type = payload.subagent_type || "subagent";
+        const model = payload.subagent_model ? ` · ${payload.subagent_model}` : "";
+        const task = payload.task || "";
+        const taskPreview = task.length > 120 ? task.slice(0, 120) + "…" : task;
+        return `<strong>${escapeHtml(type)}</strong>${escapeHtml(model)}${taskPreview ? ` — ${escapeHtml(taskPreview)}` : ""}`;
+      }
+      if (name === "dev.review.completed") {
+        return `${escapeHtml(payload.reviewer)} reviewed <code>${escapeHtml(payload.ref)}</code> → ${escapeHtml(payload.decision)}`;
+      }
+      if (name === "dev.merge.completed") {
+        return `${escapeHtml(payload.merged_by)} merged <code>${escapeHtml(payload.ref)}</code> @ <code>${escapeHtml((payload.sha || "").slice(0, 8))}</code>`;
+      }
+      return escapeHtml(JSON.stringify(payload).slice(0, 120));
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function renderKpis(records) {
+      const names = records.map(extractEventName);
+      const childToParent = buildSubagentParentMap(records);
+      const rootSessions = new Set();
+      for (const rec of records) {
+        const sid = sessionId(rec);
+        if (sid) rootSessions.add(resolveRootSessionId(sid, childToParent));
+      }
+      const users = new Set(records.map(r => extractPayload(r).user_email).filter(Boolean));
+      const tools = names.filter(n => n === "dev.tool.used" || n === "PreToolUse").length;
+      const reviews = names.filter(n => n === "dev.review.completed").length;
+      const merges = names.filter(n => n === "dev.merge.completed").length;
+      const subagents = names.filter(n => n === "dev.subagent.started").length;
+      document.getElementById("kpis").innerHTML = [
+        { label: "Events", value: records.length },
+        { label: "Sessions", value: rootSessions.size },
+        { label: "Users", value: users.size },
+        { label: "Tool calls", value: tools },
+        { label: "Subagents", value: subagents },
+        { label: "Reviews", value: reviews },
+        { label: "Merges", value: merges },
+      ].map(k => `<div class="kpi"><div class="label">${k.label}</div><div class="value">${k.value}</div></div>`).join("");
+    }
+
+    function renderSessions(records) {
+      const childToParent = buildSubagentParentMap(records);
+      const bySession = new Map();
+      const orphans = [];
+      for (const rec of records) {
+        const rawSid = sessionId(rec);
+        if (rawSid) {
+          const sid = resolveRootSessionId(rawSid, childToParent);
+          if (!bySession.has(sid)) bySession.set(sid, []);
+          bySession.get(sid).push({ rec, rawSid });
+        } else {
+          orphans.push(rec);
+        }
+      }
+
+      if (bySession.size === 0 && orphans.length === 0) {
+        document.getElementById("content").innerHTML = '<p class="empty">No events yet. Start the replica, run a Cursor agent session, or use <code>scripts/audit_event.py</code>.</p>';
+        return;
+      }
+
+      let html = '<div class="sessions">';
+      for (const [sid, entries] of bySession) {
+        entries.sort((a, b) => (a.rec.seq || 0) - (b.rec.seq || 0));
+        const events = entries.map(e => e.rec);
+        const intended = events.find(r => extractEventName(r) === "dev.work.intended" || extractEventName(r) === "UserPromptSubmit");
+        const prompt = intended ? extractPayload(intended).prompt : null;
+        const genId = events.find(r => extractPayload(r).generation_id)?.event?.payload?.generation_id
+          || extractPayload(events[0]).generation_id || "—";
+        const firstWith = (key) => {
+          const hit = events.find(r => extractPayload(r)[key]);
+          return hit ? extractPayload(hit)[key] : null;
+        };
+        const userEmail = firstWith("user_email");
+        const agentModel = firstWith("agent_model");
+        const agentModelId = firstWith("agent_model_id");
+        const cursorVersion = firstWith("cursor_version");
+        const subagentCount = events.filter(r => extractEventName(r) === "dev.subagent.started").length;
+        const agentLabel = agentModel
+          ? escapeHtml(agentModel) + (agentModelId && agentModelId !== agentModel ? ` <span style="color:var(--muted)">(${escapeHtml(agentModelId)})</span>` : "")
+          : null;
+        const identityBits = [
+          userEmail ? `user: <strong>${escapeHtml(userEmail)}</strong>` : null,
+          agentLabel ? `agent: <strong>${agentLabel}</strong>` : null,
+          cursorVersion ? `cursor <strong>${escapeHtml(cursorVersion)}</strong>` : null,
+          subagentCount ? `<strong>${subagentCount}</strong> subagent${subagentCount === 1 ? "" : "s"}` : null,
+        ].filter(Boolean).join(" · ");
+        html += `<article class="session-card">
+          <div class="session-header">
+            <div>
+              <h2>${prompt ? escapeHtml(String(prompt).slice(0, 80)) : "Agent session"}</h2>
+              <div class="session-id">${escapeHtml(sid)}</div>
+              ${identityBits ? `<div class="session-meta">${identityBits}</div>` : ""}
+              <div class="session-meta">generation: ${escapeHtml(genId)} · ${events.length} events</div>
+            </div>
+          </div>
+          <div class="timeline">`;
+        for (const { rec, rawSid } of entries) {
+          const name = extractEventName(rec);
+          const meta = EVENT_LABELS[name] || { label: name, cls: "type-other" };
+          const payload = extractPayload(rec);
+          const isSubagentEvent = rawSid !== sid;
+          const subagentBadge = isSubagentEvent
+            ? `<span class="subagent-badge" title="${escapeHtml(rawSid)}">subagent</span>`
+            : "";
+          html += `<div class="event-row${isSubagentEvent ? " subagent-event" : ""}">
+            <div class="event-time">${formatTime(rec.received_at)}<br><span style="opacity:0.6">#${rec.seq}</span></div>
+            <div>
+              <span class="event-type ${meta.cls}">${meta.label}</span>${subagentBadge}
+              <div class="event-detail">${eventDetail(name, payload)}</div>
+            </div>
+          </div>`;
+        }
+        html += `</div></article>`;
+      }
+      html += "</div>";
+
+      if (orphans.length) {
+        html += `<div class="orphan-section"><h3>Unlinked events</h3><div class="sessions">`;
+        for (const rec of orphans) {
+          const name = extractEventName(rec);
+          const meta = EVENT_LABELS[name] || { label: name, cls: "type-other" };
+          html += `<div class="session-card"><div class="event-row">
+            <div class="event-time">${formatTime(rec.received_at)}</div>
+            <div><span class="event-type ${meta.cls}">${meta.label}</span>
+            <div class="event-detail">${eventDetail(name, extractPayload(rec))}</div></div>
+          </div></div>`;
+        }
+        html += "</div></div>";
+      }
+
+      document.getElementById("content").innerHTML = html;
+    }
+
+    let latestRecords = [];
+
+    async function refresh() {
+      try {
+        const res = await fetch("/audit-log.jsonl?" + Date.now());
+        const text = await res.text();
+        latestRecords = parseJsonl(text);
+        renderKpis(latestRecords);
+        renderSessions(latestRecords);
+        document.getElementById("last-updated").textContent = `Updated ${new Date().toLocaleTimeString()} · ${latestRecords.length} entries`;
+      } catch (err) {
+        document.getElementById("content").innerHTML = `<p class="empty">Failed to load audit log: ${escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    document.getElementById("verify-btn").addEventListener("click", async () => {
+      const el = document.getElementById("chain-status");
+      if (!latestRecords.length) {
+        el.className = "chain-status pending";
+        el.textContent = "No entries to verify";
+        return;
+      }
+      const result = await verifyChain(latestRecords);
+      el.className = "chain-status " + (result.ok ? "ok" : "fail");
+      el.textContent = result.msg;
+    });
+
+    document.getElementById("refresh-btn").addEventListener("click", refresh);
+    refresh();
+    setInterval(refresh, 2000);
+  </script>
+</body>
+</html>

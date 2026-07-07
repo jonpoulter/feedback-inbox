@@ -1,15 +1,47 @@
 {
   "version": 1,
   "hooks": {
+    "beforeSubmitPrompt": [
+      {
+        "command": ".cursor/hooks/runlayer-audit.sh beforeSubmitPrompt",
+        "timeout": 10
+      }
+    ],
     "beforeShellExecution": [
       {
         "command": ".cursor/hooks/block-debug-artifacts.sh",
         "matcher": "^git\\s+commit(\\s|$)",
         "failClosed": true,
         "timeout": 10
+      },
+      {
+        "command": ".cursor/hooks/runlayer-audit.sh beforeShellExecution",
+        "timeout": 10
+      }
+    ],
+    "beforeMCPExecution": [
+      {
+        "command": ".cursor/hooks/runlayer-audit.sh beforeMCPExecution",
+        "timeout": 10
+      }
+    ],
+    "afterFileEdit": [
+      {
+        "command": ".cursor/hooks/runlayer-audit.sh afterFileEdit",
+        "timeout": 10
+      }
+    ],
+    "subagentStart": [
+      {
+        "command": ".cursor/hooks/runlayer-audit.sh subagentStart",
+        "timeout": 10
       }
     ],
     "stop": [
+      {
+        "command": ".cursor/hooks/runlayer-audit.sh stop",
+        "timeout": 10
+      },
       {
         "command": ".cursor/hooks/check-tests.sh",
         "timeout": 180,

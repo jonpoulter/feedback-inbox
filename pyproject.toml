@@ -27,12 +27,16 @@ compliance = [
     "pyyaml>=6",
     "cursor-sdk>=0.1.6",
 ]
+audit = [
+    "runlayer-hooks-sdk>=0.2",
+    "pyyaml>=6",
+]
 
 [project.scripts]
 compliance-gate = "compliance.gate:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["app", "compliance"]
+packages = ["app", "compliance", "audit", "runlayer_replica"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

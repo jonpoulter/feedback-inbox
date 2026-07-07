@@ -1,0 +1,82 @@
+"""Tests for append-only hash-chained audit log."""
+
+from pathlib import Path
+
+from runlayer_replica.log import GENESIS_HASH, AuditLog, compute_hash, verify_chain
+
+
+def test_append_creates_hash_chain(tmp_path: Path):
+    log_path = tmp_path / "audit-log.jsonl"
+    log = AuditLog(log_path)
+    first = log.append("hook_event", {"event_name": "dev.work.intended", "payload": {"x": 1}})
+    second = log.append("hook_event", {"event_name": "dev.tool.used", "payload": {"y": 2}})
+
+    assert first["seq"] == 1
+    assert first["prev_hash"] == GENESIS_HASH
+    assert second["seq"] == 2
+    assert second["prev_hash"] == first["hash"]
+
+    records = log.read_all()
+    ok, err = verify_chain(records)
+    assert ok, err
+
+
+def test_verify_detects_tamper(tmp_path: Path):
+    log_path = tmp_path / "audit-log.jsonl"
+    log = AuditLog(log_path)
+    log.append("hook_event", {"event_name": "a"})
+
+    records = log.read_all()
+    records[0]["event"]["event_name"] = "tampered"
+    ok, err = verify_chain(records)
+    assert not ok
+    assert err is not None
+
+
+def test_reload_preserves_chain(tmp_path: Path):
+    log_path = tmp_path / "audit-log.jsonl"
+    log1 = AuditLog(log_path)
+    log1.append("hook_event", {"n": 1})
+    log2 = AuditLog(log_path)
+    third = log2.append("hook_event", {"n": 2})
+    assert third["seq"] == 2
+    assert len(log2.read_all()) == 2
+
+
+def test_delete_log_resets_chain(tmp_path: Path):
+    """Deleting the log mid-session starts a clean chain from genesis."""
+    log_path = tmp_path / "audit-log.jsonl"
+    log = AuditLog(log_path)
+    log.append("hook_event", {"n": 1})
+    log.append("hook_event", {"n": 2})
+
+    log_path.unlink()
+
+    fresh = log.append("hook_event", {"n": 3})
+    assert fresh["seq"] == 1
+    assert fresh["prev_hash"] == GENESIS_HASH
+
+    records = log.read_all()
+    assert len(records) == 1
+    ok, err = verify_chain(records)
+    assert ok, err
+
+
+def test_empty_log_resets_chain(tmp_path: Path):
+    """Truncating the log to empty also starts a clean chain."""
+    log_path = tmp_path / "audit-log.jsonl"
+    log = AuditLog(log_path)
+    log.append("hook_event", {"n": 1})
+
+    log_path.write_text("", encoding="utf-8")
+
+    fresh = log.append("hook_event", {"n": 2})
+    assert fresh["seq"] == 1
+    assert fresh["prev_hash"] == GENESIS_HASH
+
+
+def test_compute_hash_is_deterministic():
+    body = {"event_type": "hook_event", "event": {"a": 1}}
+    h1 = compute_hash(GENESIS_HASH, body)
+    h2 = compute_hash(GENESIS_HASH, body)
+    assert h1 == h2
