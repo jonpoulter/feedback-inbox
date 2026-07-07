@@ -433,7 +433,8 @@
     function eventDetail(name, payload) {
       if (name === "dev.work.intended" || name === "UserPromptSubmit") {
         const prompt = payload.prompt || "";
-        return prompt.length > 200 ? prompt.slice(0, 200) + "…" : prompt;
+        const preview = prompt.length > 200 ? prompt.slice(0, 200) + "…" : prompt;
+        return escapeHtml(preview);
       }
       if (name === "dev.tool.used" || name === "PreToolUse") {
         const cmd = payload.command || JSON.stringify(payload.tool_input || payload.input || "");
