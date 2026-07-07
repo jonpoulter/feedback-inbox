@@ -20,6 +20,8 @@ else
   exit 0
 fi
 
-"$PYTHON" -m audit.hook_emit "$HOOK_EVENT" || true
+# Emit the audit event. Suppress the emitter's stdout so this script remains the
+# single source of the one JSON object Cursor expects (stderr is preserved for debugging).
+"$PYTHON" -m audit.hook_emit "$HOOK_EVENT" >/dev/null || true
 echo '{}'
 exit 0

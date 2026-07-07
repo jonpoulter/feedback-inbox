@@ -1,4 +1,8 @@
-"""Cursor hook entrypoint: read stdin JSON, emit a Runlayer audit event, exit 0."""
+"""Cursor hook entrypoint: read stdin JSON, emit a Runlayer audit event, exit 0.
+
+Does not write the hook response to stdout; the wrapper (runlayer-audit.sh) is the
+single source of the `{}` JSON object Cursor expects, so this stays silent on stdout.
+"""
 
 from __future__ import annotations
 
@@ -27,7 +31,6 @@ def main() -> None:
         client = get_runlayer_client()
         client.emit_event(event_name, properties)
 
-    print("{}")
     sys.exit(0)
 
 
