@@ -1,0 +1,31 @@
+# Gate classification for GitHub check_run / workflow_run → dev.gate.completed.
+# First matching category wins (order: exact gate_names → patterns → reviewer_logins).
+
+gate_names:
+  ci:
+    exact:
+      - Backend tests
+      - Frontend tests
+  compliance:
+    exact:
+      - Dependency compliance gate (advisory)
+
+patterns:
+  security:
+    - (?i)cursor.*security
+    - (?i)security\s*agent
+  bugbot:
+    - (?i)bugbot
+  automation:
+    - (?i)find critical bugs
+
+reviewer_logins:
+  bugbot:
+    - (?i)bugbot
+    - cursor\[bot\]
+
+# workflow_run.name values that map to dev.gate.completed (post-merge automation).
+# PR-scoped CI/compliance gates are captured via check_run only to avoid duplicates.
+workflow_names:
+  automation:
+    - (?i)find critical bugs

@@ -19,6 +19,9 @@ compliance-report-*.txt
 compliance-report-*.md
 compliance-report-*.json
 
+# Runlayer audit demo: append-only local event log
+audit-log.jsonl
+
 # Frontend
 frontend/node_modules/
 frontend/dist/

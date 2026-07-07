@@ -34,6 +34,68 @@ npm run dev
 | API | http://localhost:8000 (OpenAPI at `/docs`) |
 | UI | http://localhost:5173 |
 
+## Runlayer audit log (optional demo)
+
+A local **Runlayer cloud replica** records agent development work in an append-only
+`audit-log.jsonl` and serves a simple ROI & Observability-style viewer. Events are
+published via the real [`runlayer-hooks-sdk`](https://pypi.org/project/runlayer-hooks-sdk/)
+to a local ingest endpoint (swap `RUNLAYER_BASE_URL` later for a real Runlayer tenant).
+
+### Install
+
+```bash
+pip install -e ".[audit]"
+```
+
+Add the Runlayer vars to `.env` (see [`.env.example`](.env.example)) — without them,
+events are silently dropped:
+
+```bash
+RUNLAYER_BASE_URL=http://localhost:8787
+RUNLAYER_API_KEY=rl_local_demo
+RUNLAYER_ALLOW_INSECURE_TRANSPORT=1
+```
+
+### Run
+
+```bash
+# Terminal — replica + viewer (separate from the API/UI above)
+uvicorn runlayer_replica.server:app --port 8787
+```
+
+Open http://localhost:8787 to browse the audit trail. The log file is written at
+`audit-log.jsonl` in the repo root (gitignored).
+
+### What is logged automatically
+
+When you work in **Cursor** with this repo open, [`.cursor/hooks.json`](.cursor/hooks.json)
+publishes lifecycle events to the replica (fail-open — hooks never block the agent):
+
+| Cursor hook | Audit event | Captures |
+|-------------|-------------|----------|
+| `beforeSubmitPrompt` | `dev.work.intended` | Prompt text, `conversation_id`, `generation_id`, workspace |
+| `beforeShellExecution` | `dev.tool.used` | Shell command, session id |
+| `beforeMCPExecution` | `dev.tool.used` | MCP tool name / args, session id |
+| `afterFileEdit` | `dev.file.changed` | File path edited |
+| `afterAgentResponse` | `dev.agent.responded` | Assistant message text for the turn |
+| `stop` | `dev.agent.completed` | Session id, completion status |
+
+These run on every agent turn in the IDE. They do **not** include GitHub PR review or
+merge — those are human/git events outside Cursor's agent lifecycle.
+
+### Manual events (review & merge)
+
+Record human review and merge steps from the CLI:
+
+```bash
+python scripts/audit_event.py record-review --ref feature/foo --decision approved
+python scripts/audit_event.py record-merge
+```
+
+Pass `--session-id <conversation_id>` to link review/merge to an agent session card in
+the viewer. An optional local `.git/hooks/post-merge` snippet is documented in
+[`context/runlayer-audit-demo.md`](context/runlayer-audit-demo.md).
+
 ## Compliance gate (optional)
 
 A two-stage dependency-compliance gate: [`osv-scanner`](https://github.com/google/osv-scanner)

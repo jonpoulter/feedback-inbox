@@ -145,28 +145,6 @@ button:disabled {
   gap: 0.5rem;
 }
 
-.status-filter-bar button {
-  background: #a7f3d0;
-  border-color: #6ee7b7;
-  color: #134e4a;
-}
-
-.status-filter-bar button:hover {
-  background: #6ee7b7;
-  border-color: #34d399;
-}
-
-.status-filter-bar button.active {
-  background: #34d399;
-  border-color: #10b981;
-  color: #064e3b;
-}
-
-.status-filter-bar button.active:hover {
-  background: #10b981;
-  border-color: #059669;
-}
-
 .item-list {
   list-style: none;
   margin: 0;
