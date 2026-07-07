@@ -43,6 +43,23 @@ def test_reload_preserves_chain(tmp_path: Path):
     assert len(log2.read_all()) == 2
 
 
+def test_reload_with_corrupt_tail_reports_error_without_crashing(tmp_path: Path):
+    log_path = tmp_path / "audit-log.jsonl"
+    log = AuditLog(log_path)
+    log.append("hook_event", {"n": 1})
+    log_path.write_text(
+        log_path.read_text(encoding="utf-8") + '{"truncated":',
+        encoding="utf-8",
+    )
+
+    reloaded = AuditLog(log_path)
+    records, error = reloaded.read_all_with_status()
+
+    assert len(records) == 1
+    assert error is not None
+    assert "line 2: invalid JSON" in error
+
+
 def test_delete_log_resets_chain(tmp_path: Path):
     """Deleting the log mid-session starts a clean chain from genesis."""
     log_path = tmp_path / "audit-log.jsonl"

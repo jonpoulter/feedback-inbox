@@ -411,10 +411,23 @@
 
     function renderValue(value) {
       const sv = String(value);
-      if (/^https?:\/\//.test(sv)) {
-        return `<a href="${escapeHtml(sv)}" target="_blank" rel="noopener">${escapeHtml(sv)}</a>`;
+      const link = safeExternalLink(sv, sv);
+      if (link) {
+        return link;
       }
       return `<code>${escapeHtml(sv)}</code>`;
+    }
+
+    function safeExternalLink(value, label) {
+      try {
+        const url = new URL(String(value));
+        if (url.protocol !== "https:" && url.protocol !== "http:") {
+          return "";
+        }
+        return `<a href="${escapeHtml(url.href)}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
+      } catch {
+        return "";
+      }
     }
 
     /** Render a payload as a key/value grid; hidden keys are skipped. */
@@ -477,7 +490,8 @@
         const num = (payload.pr_number !== undefined && payload.pr_number !== null) ? `#${payload.pr_number}` : "";
         const action = payload.action || "updated";
         const branch = payload.head_branch ? ` on <code>${escapeHtml(payload.head_branch)}</code>` : "";
-        const link = payload.pr_url ? ` — <a href="${escapeHtml(payload.pr_url)}" target="_blank" rel="noopener">open on GitHub</a>` : "";
+        const prLink = safeExternalLink(payload.pr_url, "open on GitHub");
+        const link = prLink ? ` — ${prLink}` : "";
         const headline = `<div class="event-headline"><strong>Pull request ${escapeHtml(num)} ${escapeHtml(action)}</strong>${branch}${link}</div>`;
         return headline + renderKvPairs(payload);
       }
@@ -485,7 +499,8 @@
         const gate = payload.gate_name || "Gate check";
         const concl = payload.conclusion || "completed";
         const cat = payload.gate_category ? ` <span style="color:var(--muted)">(${escapeHtml(payload.gate_category)})</span>` : "";
-        const link = payload.pr_url ? ` — <a href="${escapeHtml(payload.pr_url)}" target="_blank" rel="noopener">open on GitHub</a>` : "";
+        const prLink = safeExternalLink(payload.pr_url, "open on GitHub");
+        const link = prLink ? ` — ${prLink}` : "";
         const headline = `<div class="event-headline"><strong>${escapeHtml(gate)}</strong> → <span class="${conclusionClass(concl)}">${escapeHtml(concl)}</span>${cat}${link}</div>`;
         return headline + renderKvPairs(payload);
       }

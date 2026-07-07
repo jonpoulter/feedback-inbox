@@ -80,6 +80,27 @@ def test_raw_log_endpoint(client: TestClient):
     assert lines[0]["event"]["event_name"] == "dev.merge.completed"
 
 
+def test_health_and_verify_report_corrupt_log_without_500(client: TestClient):
+    client.post(
+        "/api/v1/hooks/events",
+        json={"event_name": "dev.work.intended", "payload": {"session_id": "s1"}},
+    )
+    replica_server.LOG_PATH.write_text(
+        replica_server.LOG_PATH.read_text(encoding="utf-8") + '{"truncated":',
+        encoding="utf-8",
+    )
+
+    health = client.get("/api/health")
+    assert health.status_code == 200
+    assert health.json()["status"] == "corrupt"
+    assert "line 2: invalid JSON" in health.json()["message"]
+
+    verify = client.get("/api/verify-chain")
+    assert verify.status_code == 200
+    assert verify.json()["ok"] is False
+    assert "line 2: invalid JSON" in verify.json()["message"]
+
+
 def test_sdk_emit_event_against_replica(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     """Real runlayer-hooks-sdk publishes to the local replica.
 

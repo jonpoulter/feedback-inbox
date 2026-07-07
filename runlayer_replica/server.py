@@ -117,13 +117,22 @@ async def raw_log() -> PlainTextResponse:
 
 @app.get("/api/health")
 async def health() -> JSONResponse:
-    return JSONResponse({"status": "ok", "entries": len(audit_log.read_all())})
+    records, error = audit_log.read_all_with_status()
+    body: dict[str, Any] = {
+        "status": "corrupt" if error else "ok",
+        "entries": len(records),
+    }
+    if error:
+        body["message"] = error
+    return JSONResponse(body)
 
 
 @app.get("/api/verify-chain")
 async def verify_chain_endpoint() -> JSONResponse:
     from runlayer_replica.log import verify_chain
 
-    records = audit_log.read_all()
+    records, error = audit_log.read_all_with_status()
+    if error:
+        return JSONResponse({"ok": False, "message": error, "entries": len(records)})
     ok, message = verify_chain(records)
     return JSONResponse({"ok": ok, "message": message, "entries": len(records)})

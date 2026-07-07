@@ -22,3 +22,12 @@ def test_viewer_escapes_untrusted_ingest_fields():
 
     # Prompts use the same preview+escape path.
     assert "escapeHtml(previewText(payload.prompt" in html
+
+
+def test_viewer_does_not_render_raw_pr_urls_in_href_attributes():
+    html = _VIEWER.read_text(encoding="utf-8")
+
+    # Dedicated PR links must use the same URL-scheme allowlist as generic
+    # values; HTML escaping alone does not neutralize javascript: URLs.
+    assert 'href="${escapeHtml(payload.pr_url)}"' not in html
+    assert "safeExternalLink(payload.pr_url, \"open on GitHub\")" in html
