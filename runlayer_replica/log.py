@@ -29,19 +29,34 @@ class AuditLog:
         self._lock = threading.Lock()
         self._seq = 0
         self._prev_hash = GENESIS_HASH
+        self._read_error: str | None = None
         self._load_existing()
 
     def _load_existing(self) -> None:
+        records, error = self._read_records_from_disk()
+        for record in records:
+            self._seq = int(record.get("seq", self._seq))
+            self._prev_hash = str(record.get("hash", self._prev_hash))
+        self._read_error = error
+
+    def _read_records_from_disk(self) -> tuple[list[dict[str, Any]], str | None]:
         if not self.path.is_file():
-            return
+            return [], None
+
+        records: list[dict[str, Any]] = []
         with self.path.open(encoding="utf-8") as handle:
-            for line in handle:
+            for line_number, line in enumerate(handle, start=1):
                 line = line.strip()
                 if not line:
                     continue
-                record = json.loads(line)
-                self._seq = int(record.get("seq", self._seq))
-                self._prev_hash = str(record.get("hash", self._prev_hash))
+                try:
+                    record = json.loads(line)
+                except json.JSONDecodeError as exc:
+                    return records, f"line {line_number}: invalid JSON ({exc.msg})"
+                if not isinstance(record, dict):
+                    return records, f"line {line_number}: expected JSON object"
+                records.append(record)
+        return records, None
 
     def _reset_if_log_missing(self) -> None:
         """Start a fresh chain when the log file has been deleted or emptied.
@@ -56,12 +71,15 @@ class AuditLog:
         if not self.path.is_file() or self.path.stat().st_size == 0:
             self._seq = 0
             self._prev_hash = GENESIS_HASH
+            self._read_error = None
 
     def append(self, event_type: str, event: dict[str, Any]) -> dict[str, Any]:
         received_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
         event_body = {"event_type": event_type, "event": event}
         with self._lock:
             self._reset_if_log_missing()
+            if self._read_error:
+                raise RuntimeError(f"audit log is corrupt: {self._read_error}")
             record_hash = compute_hash(self._prev_hash, event_body)
             self._seq += 1
             record = {
@@ -79,15 +97,13 @@ class AuditLog:
         return record
 
     def read_all(self) -> list[dict[str, Any]]:
-        if not self.path.is_file():
-            return []
-        records: list[dict[str, Any]] = []
-        with self.path.open(encoding="utf-8") as handle:
-            for line in handle:
-                line = line.strip()
-                if line:
-                    records.append(json.loads(line))
+        records, _ = self.read_all_with_status()
         return records
+
+    def read_all_with_status(self) -> tuple[list[dict[str, Any]], str | None]:
+        records, error = self._read_records_from_disk()
+        self._read_error = error
+        return records, error
 
 
 def verify_chain(records: list[dict[str, Any]]) -> tuple[bool, str | None]:
