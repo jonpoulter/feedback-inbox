@@ -61,6 +61,9 @@ class AuditLog:
                 if not isinstance(record, dict):
                     return records, f"line {line_number}: expected JSON object"
                 records.append(record)
+        ok, error = verify_chain(records)
+        if not ok:
+            return records, error
         return records, None
 
     def _refresh_state_from_disk(self) -> str | None:
