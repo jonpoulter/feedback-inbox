@@ -60,6 +60,26 @@ def test_reload_with_corrupt_tail_reports_error_without_crashing(tmp_path: Path)
     assert "line 2: invalid JSON" in error
 
 
+def test_append_recovers_after_corrupt_log_is_repaired(tmp_path: Path):
+    log_path = tmp_path / "audit-log.jsonl"
+    log = AuditLog(log_path)
+    log.append("hook_event", {"n": 1})
+    valid_log = log_path.read_text(encoding="utf-8")
+    log_path.write_text(valid_log + '{"truncated":', encoding="utf-8")
+
+    records, error = log.read_all_with_status()
+    assert len(records) == 1
+    assert error is not None
+
+    log_path.write_text(valid_log, encoding="utf-8")
+    repaired = log.append("hook_event", {"n": 2})
+
+    assert repaired["seq"] == 2
+    records = log.read_all()
+    ok, err = verify_chain(records)
+    assert ok, err
+
+
 def test_delete_log_resets_chain(tmp_path: Path):
     """Deleting the log mid-session starts a clean chain from genesis."""
     log_path = tmp_path / "audit-log.jsonl"

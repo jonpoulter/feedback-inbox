@@ -34,10 +34,15 @@ class AuditLog:
 
     def _load_existing(self) -> None:
         records, error = self._read_records_from_disk()
+        self._set_chain_state(records)
+        self._read_error = error
+
+    def _set_chain_state(self, records: list[dict[str, Any]]) -> None:
+        self._seq = 0
+        self._prev_hash = GENESIS_HASH
         for record in records:
             self._seq = int(record.get("seq", self._seq))
             self._prev_hash = str(record.get("hash", self._prev_hash))
-        self._read_error = error
 
     def _read_records_from_disk(self) -> tuple[list[dict[str, Any]], str | None]:
         if not self.path.is_file():
@@ -57,6 +62,13 @@ class AuditLog:
                     return records, f"line {line_number}: expected JSON object"
                 records.append(record)
         return records, None
+
+    def _refresh_state_from_disk(self) -> str | None:
+        records, error = self._read_records_from_disk()
+        if error is None:
+            self._set_chain_state(records)
+        self._read_error = error
+        return error
 
     def _reset_if_log_missing(self) -> None:
         """Start a fresh chain when the log file has been deleted or emptied.
@@ -78,6 +90,8 @@ class AuditLog:
         event_body = {"event_type": event_type, "event": event}
         with self._lock:
             self._reset_if_log_missing()
+            if self._read_error:
+                self._refresh_state_from_disk()
             if self._read_error:
                 raise RuntimeError(f"audit log is corrupt: {self._read_error}")
             record_hash = compute_hash(self._prev_hash, event_body)
@@ -101,9 +115,12 @@ class AuditLog:
         return records
 
     def read_all_with_status(self) -> tuple[list[dict[str, Any]], str | None]:
-        records, error = self._read_records_from_disk()
-        self._read_error = error
-        return records, error
+        with self._lock:
+            records, error = self._read_records_from_disk()
+            if error is None:
+                self._set_chain_state(records)
+            self._read_error = error
+            return records, error
 
 
 def verify_chain(records: list[dict[str, Any]]) -> tuple[bool, str | None]:
