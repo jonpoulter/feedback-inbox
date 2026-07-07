@@ -650,14 +650,15 @@
 
     document.getElementById("verify-btn").addEventListener("click", async () => {
       const el = document.getElementById("chain-status");
-      if (!latestRecords.length) {
-        el.className = "chain-status pending";
-        el.textContent = "No entries to verify";
-        return;
+      try {
+        const res = await fetch("/api/verify-chain?" + Date.now());
+        const result = await res.json();
+        el.className = "chain-status " + (result.ok ? "ok" : "fail");
+        el.textContent = result.message || (result.ok ? `Chain intact (${result.entries} entries)` : "Chain verification failed");
+      } catch (err) {
+        el.className = "chain-status fail";
+        el.textContent = `Verification failed: ${err.message}`;
       }
-      const result = await verifyChain(latestRecords);
-      el.className = "chain-status " + (result.ok ? "ok" : "fail");
-      el.textContent = result.msg;
     });
 
     document.getElementById("refresh-btn").addEventListener("click", refresh);

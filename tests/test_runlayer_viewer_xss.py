@@ -31,3 +31,12 @@ def test_viewer_does_not_render_raw_pr_urls_in_href_attributes():
     # values; HTML escaping alone does not neutralize javascript: URLs.
     assert 'href="${escapeHtml(payload.pr_url)}"' not in html
     assert "safeExternalLink(payload.pr_url, \"open on GitHub\")" in html
+
+
+def test_viewer_verifies_chain_with_server_endpoint():
+    html = _VIEWER.read_text(encoding="utf-8")
+
+    # Client-side JSONL parsing drops malformed lines, so the visible verifier
+    # must use the server endpoint that reports parse errors.
+    assert 'fetch("/api/verify-chain?"' in html
+    assert "verifyChain(latestRecords)" not in html
