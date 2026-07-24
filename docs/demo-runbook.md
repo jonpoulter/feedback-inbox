@@ -39,8 +39,8 @@ python -m pip install --upgrade "pip>=25.1"
 pip install -e ".[compliance]"
 export CURSOR_API_KEY=...   # optional: enables Stage 2 agent triage; unset → verdict-dependent findings downgrade to REVIEW
 
-# Seed install-safe demo deps into the real manifests (borb AGPL → FAIL,
-# starlette CVEs → agent-triaged, stem/openpgp LGPL → per-ecosystem licence paths)
+# Seed install-safe demo deps into the real manifests
+# (starlette CVEs → agent-triaged; stem/openpgp LGPL → per-ecosystem licence paths)
 python scripts/seed_compliance_demo.py
 
 # Preview locally before the live run
