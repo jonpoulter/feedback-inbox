@@ -1,11 +1,28 @@
 # Agentic SDLC Demo — Live Runbook
 
-Repeatable steps for each demo run. One-time setup (MCP, Slack, Linear, Sentry, Cloud Agents) is assumed complete.
+For brand-new Cursor users, start with [cursor-101-demo-runbook.md](cursor-101-demo-runbook.md), then continue here.
 
-Bug-specific repro and Linear ticket templates live here; generic Sentry guidance for Cloud Agents is in [AGENTS.md](../AGENTS.md#cursor-cloud-specific-instructions).
+Repeatable steps for each demo run. One-time setup (MCP, Slack, Linear, Sentry, Cloud Agents, Runlayer/Smee) is assumed complete.
+
+Bug-specific repro and Linear ticket templates live here; generic Sentry guidance for Cloud Agents is in [AGENTS.md](../AGENTS.md#cursor-cloud-specific-instructions). Deeper Runlayer operator notes: [context/runlayer-audit-demo.md](../context/runlayer-audit-demo.md).
 
 **Repo:** `jonpoulter/feedback-inbox`  
 **Bug:** `GET /api/stats` divides by zero when the filtered inbox has zero items (e.g. **Reviewed** filter with no reviewed items).
+
+### One-time setup (Runlayer + Smee)
+
+Do this once per machine / repo (same class of work as Slack/Linear/Sentry):
+
+1. Install the audit extra: `pip install -e ".[audit]"` (venv active).
+2. Copy Runlayer + Smee vars from [`.env.example`](../.env.example) into `.env`:
+   - `RUNLAYER_BASE_URL=http://localhost:8787`
+   - `RUNLAYER_API_KEY=rl_local_demo` (any non-empty local key)
+   - `RUNLAYER_ALLOW_INSECURE_TRANSPORT=1`
+   - `SMEE_CHANNEL_URL=https://smee.io/<your-channel>` — create a channel at https://smee.io/new
+3. In the GitHub repo, add a webhook that **POSTs to the same Smee URL**. Subscribe to: Check runs, Pull requests, Pull request reviews, Workflow runs.
+4. Optional: set `GITHUB_WEBHOOK_SECRET` in `.env` and the same value on the GitHub webhook (HMAC). Leave empty for local demo to accept unsigned deliveries.
+
+Without `RUNLAYER_*`, Cursor hook events are silently dropped. Without Smee running + a matching webhook, PR/CI events never reach the local dashboard.
 
 ---
 
@@ -13,12 +30,22 @@ Bug-specific repro and Linear ticket templates live here; generic Sentry guidanc
 
 Do this so the bug trigger is deterministic.
 
+> **Precondition — the bug must be present in the code.** With the API running, check
+> `curl -s -o /dev/null -w "%{http_code}" "http://localhost:8000/api/stats?status=reviewed"`.
+> If it returns **`200`**, the agent's fix is on `main` and the demo bug is missing —
+> run `./scripts/reseed-demo-bug.sh` (see [Prepare for next demo run](#prepare-for-next-demo-run))
+> before proceeding, then re-check for **`500`**. The DB reset below only makes the trigger
+> deterministic; it does **not** reintroduce the code bug.
+
 ```bash
 # Repo root, venv active
 lsof -ti tcp:8000 | xargs kill 2>/dev/null
 lsof -ti tcp:5173 | xargs kill 2>/dev/null
+lsof -ti tcp:8787 | xargs kill 2>/dev/null
 
 rm -f feedback.db
+# Optional: clean audit chain for a fresh dashboard
+rm -f audit-log.jsonl
 python scripts/seed.py
 
 # Terminal 1 — API (Sentry on)
@@ -26,6 +53,12 @@ uvicorn app.main:app --reload --port 8000 --env-file .env
 
 # Terminal 2 — UI
 cd frontend && npm run dev
+
+# Terminal 3 — Runlayer local replica + append-only audit dashboard
+.venv/bin/uvicorn runlayer_replica.server:app --port 8787
+
+# Terminal 4 — GitHub webhooks via Smee → replica
+./scripts/start-smee.sh
 ```
 
 **Verify baseline:** open http://localhost:5173 — 4 items, all **new**, inbox shows `0% reviewed`.
@@ -34,9 +67,10 @@ cd frontend && npm run dev
 |-------|----------|
 | `curl -s http://localhost:8000/api/stats` | `{"total":4,"reviewed":0,"percent_reviewed":0}` |
 | `curl -s -o /dev/null -w "%{http_code}" "http://localhost:8000/api/stats?status=reviewed"` | `500` |
+| http://localhost:8787 | Runlayer replica viewer loads |
+| Smee terminal | Relaying `SMEE_CHANNEL_URL` → `http://localhost:8787/api/v1/webhooks/github` |
 
 > If `feedback.db` is not reset, or items were already marked reviewed, the **Reviewed** filter may not crash. Always reset + seed before the demo.
-
 ---
 
 ## Dry-run results (local, 2026-06-30)
@@ -125,15 +159,18 @@ Watch the Cloud Agent (dashboard or Linear updates):
 - `app/services.py` — guard `total == 0`
 - `tests/test_api.py` — assert 200 with `percent_reviewed: 0` for empty set
 
+**Optional (local IDE hooks):** If you also drive a short Cursor Agent turn in this repo during the wait, open **http://localhost:8787** — hooks in [`.cursor/hooks.json`](../.cursor/hooks.json) append prompt / shell / file-edit / completion events to the local audit log. Cloud Agents do **not** fire all of those IDE hooks; see [context/runlayer-audit-demo.md](../context/runlayer-audit-demo.md).
+
 ---
 
-### Beat 6 — CI + Bugbot (5 min)
+### Beat 6 — CI + Bugbot + audit trail (5 min)
 
 1. Open the PR on GitHub.
 2. Wait for **CI** (backend + frontend jobs green).
 3. Show **Bugbot** review comment on the PR.
+4. Open **http://localhost:8787** — GitHub events (PR, checks, reviews, workflow runs) should appear via Smee → `POST /api/v1/webhooks/github` on the replica (append-only `audit-log.jsonl`).
 
-**Talk track:** *"Automated review before a human merges."*
+**Talk track:** *"Automated review before a human merges — and an append-only audit trail of the PR lifecycle, not a substitute for Sentry."*
 
 ---
 
@@ -141,8 +178,9 @@ Watch the Cloud Agent (dashboard or Linear updates):
 
 1. Review the diff (one-line guard + test).
 2. Approve and **merge** to `main` (branch protection if enabled).
+3. Glance at **http://localhost:8787** again for merge / workflow events from GitHub (via Smee).
 
-**Expected:** GitHub merge; CI on `main` green.
+**Expected:** GitHub merge; CI on `main` green; dashboard shows the corresponding webhook events.
 
 ---
 
@@ -208,6 +246,9 @@ After Beat 8, `main` contains the agent's fix. Re-seed the demo bug on GitHub so
 | Agent can't reach Sentry | Cloud Agent MCP OAuth / network | Embed stack trace + permalink in Linear issue |
 | CI fails on agent PR | Missing test update or lint | Agent should run `pytest` before push |
 | `git status` says up to date but GitHub shows merged PR | Stale `origin/main` ref (no fetch since merge) | `git fetch origin` then `git pull origin main` |
+| Dashboard empty / no Cursor hook events | Replica down or missing Runlayer env | Start `:8787`; set `RUNLAYER_*` in `.env` (see one-time setup) |
+| No GitHub events in viewer | Smee not running or webhook misconfigured | `./scripts/start-smee.sh`; confirm GitHub webhook URL = `SMEE_CHANNEL_URL` |
+| Hooks fail-open (agent works, no log) | Expected if replica/SDK misconfigured | Check replica logs; events are dropped, not blocking |
 
 ---
 
@@ -216,4 +257,5 @@ After Beat 8, `main` contains the agent's fix. Re-seed the demo bug on GitHub so
 - Resolve or ignore test Sentry issues from rehearsal.
 - Close/delete throwaway Linear issues and test PRs.
 - Do **not** commit with `/debug/` routes or live DSN in tracked files.
+- Optional: `rm -f audit-log.jsonl` for a clean Runlayer chain on the next run.
 - Re-seed the demo bug for the next run (see **Prepare for next demo run** above).
