@@ -26,6 +26,34 @@ Without `RUNLAYER_*`, Cursor hook events are silently dropped. Without Smee runn
 
 ---
 
+## Optional: seed the compliance-gate demo
+
+Skip this unless you're demoing the **Dependency compliance gate**. The gate scans
+**dependencies**, not app code, so against the real (clean) manifests it reports
+**0 CVEs** — only licence classifications, all PASS. To show it catching real
+CVE/licence findings, inject the reversible demo dependencies first:
+
+```bash
+# One-time tooling: osv-scanner on PATH (brew install osv-scanner) + Python extras
+python -m pip install --upgrade "pip>=25.1"
+pip install -e ".[compliance]"
+export CURSOR_API_KEY=...   # optional: enables Stage 2 agent triage; unset → verdict-dependent findings downgrade to REVIEW
+
+# Seed install-safe demo deps into the real manifests (borb AGPL → FAIL,
+# starlette CVEs → agent-triaged, stem/openpgp LGPL → per-ecosystem licence paths)
+python scripts/seed_compliance_demo.py
+
+# Preview locally before the live run
+compliance-gate . --format markdown
+```
+
+This edits `pyproject.toml` and regenerates `frontend/package-lock.json`. Committing
+the seeded manifests on a branch makes the **Dependency compliance gate (advisory)**
+check surface those findings on the PR (a watched-path change). **Always revert with
+`--undo` in [Post-demo cleanup](#post-demo-cleanup)** so `git status` returns clean.
+
+---
+
 ## Pre-demo reset (~5 min before)
 
 Do this so the bug trigger is deterministic.
@@ -286,4 +314,5 @@ After Beat 8, `main` contains the agent's fix. Re-seed the demo bug on GitHub so
 - Close/delete throwaway Linear issues and test PRs.
 - Do **not** commit with `/debug/` routes or live DSN in tracked files.
 - Optional: `rm -f audit-log.jsonl` for a clean Runlayer chain on the next run.
+- If you seeded the compliance-gate demo: `python scripts/seed_compliance_demo.py --undo` (reverts the manifests; leaves `git status` clean).
 - Re-seed the demo bug for the next run (see **Prepare for next demo run** above).
