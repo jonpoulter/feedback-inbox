@@ -207,6 +207,12 @@ Watch the Cloud Agent (dashboard or Linear updates):
 
 After Beat 8, `main` contains the agent's fix. Re-seed the demo bug on GitHub so the next Cloud Agent run can diagnose and fix it again.
 
+> **Heads-up — the critical-bugs automation will react to the seed.** Pushing the
+> bug to `main` triggers the Cursor Cloud **critical-bugs** automation, which opens a
+> (draft) `cursor/critical-bug-management-*` fix PR. Branch protection means it can
+> only propose a fix via PR — it can't remove the bug from `main` — but pause it
+> during prep to avoid noise and an accidental fix-merge, then re-enable for the live run.
+
 1. **Sync** (if not already done in Beat 8):
 
    ```bash
@@ -215,7 +221,11 @@ After Beat 8, `main` contains the agent's fix. Re-seed the demo bug on GitHub so
 
    Confirm the fix: Reviewed filter → `0% reviewed`, no error.
 
-2. **Re-seed the bug** (deterministic script):
+2. **Pause the critical-bugs automation** so the seed push doesn't spawn a fix PR:
+   Cursor dashboard → **Cloud Agents → Automations** → toggle the **critical-bugs**
+   automation **off** (or use the automation's ⋯ menu → *Pause*).
+
+3. **Re-seed the bug** (deterministic script):
 
    ```bash
    ./scripts/reseed-demo-bug.sh --commit --push
@@ -223,14 +233,32 @@ After Beat 8, `main` contains the agent's fix. Re-seed the demo bug on GitHub so
 
    Add `--pull` to fetch and pull before reseeding. The script runs `scripts/reseed_demo_bug.py` (intent-based transforms, not a git patch), runs `pytest`, and optionally commits and pushes. There is no pytest for the crash — verify via curl/UI below.
 
-3. **Verify bug is back:**
+4. **Close and delete any auto-generated fix PR.** If the automation fired before you
+   paused it (or on an earlier run), close its PR and delete the branch so it doesn't
+   linger or get merged:
+
+   ```bash
+   # find any open critical-bugs PRs
+   gh pr list --state open --json number,headRefName \
+     --jq '.[] | select(.headRefName | startswith("cursor/critical-bug-management"))'
+   # close one and delete its branch (repeat per PR number)
+   gh pr close <number> --delete-branch
+   ```
+
+   This is safe: the fix was never merged, so `main` keeps the seeded bug.
+
+5. **Verify bug is back:**
 
    | Check | Expected |
    |-------|----------|
    | `pytest` | all pass (CI green on broken `main` is OK — no crash test in suite) |
    | `curl -s -o /dev/null -w "%{http_code}" "http://localhost:8000/api/stats?status=reviewed"` | `500` (API running) |
 
-4. Run **Pre-demo reset** below before the live demo.
+6. **Re-enable the critical-bugs automation** before the live demo (reverse of step 2),
+   so the demo's trigger (Sentry → Linear → assignee **Cursor**) produces a fresh agent run.
+   Leave it paused only if you intend to drive the fix entirely by the manual trigger.
+
+7. Run **Pre-demo reset** below before the live demo.
 
 ---
 

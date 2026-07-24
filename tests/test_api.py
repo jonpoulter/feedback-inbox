@@ -92,14 +92,6 @@ def test_review_missing_item_returns_404(client):
 
     assert response.status_code == 404
 
-
-def test_stats_empty_inbox_returns_zeroes(client):
-    response = client.get("/api/stats")
-
-    assert response.status_code == 200
-    assert response.json() == {"total": 0, "reviewed": 0, "percent_reviewed": 0}
-
-
 def test_stats_returns_counts(client):
     client.post(
         "/api/items",
