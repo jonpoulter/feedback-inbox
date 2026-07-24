@@ -109,6 +109,20 @@ def test_stats_returns_counts(client):
     assert response.json() == {"total": 2, "reviewed": 1, "percent_reviewed": 50}
 
 
+def test_stats_with_no_matching_items_returns_zero_percent(client):
+    # Only "new" items exist, so filtering by reviewed matches nothing.
+    # percent_reviewed must be 0 rather than raising ZeroDivisionError.
+    client.post(
+        "/api/items",
+        json={"title": "New bug", "body": "Body", "category": "bug"},
+    )
+
+    response = client.get("/api/stats?status=reviewed")
+
+    assert response.status_code == 200
+    assert response.json() == {"total": 0, "reviewed": 0, "percent_reviewed": 0}
+
+
 def test_trusted_host_is_allowed(client):
     # Default TestClient host is "testserver" (trusted) -> normal 200.
     assert client.get("/api/items").status_code == 200
