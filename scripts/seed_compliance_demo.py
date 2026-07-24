@@ -4,10 +4,10 @@
 Mirrors ``scripts/reseed_demo_bug.py``: idempotent, intent-based text edits that
 are exactly reversible, so ``seed`` then ``--undo`` leaves ``git status`` clean.
 
-Injects install-safe dependencies that exercise every gate verdict path:
+Injects install-safe dependencies that exercise the gate's PASS / REVIEW /
+agent-gated verdict paths:
 
   Python (``pyproject.toml`` -> ``pip lock`` -> ``pylock.toml``; ecosystem=saas)
-    borb      (AGPL-3.0-or-later) -> network-copyleft hard FAIL, usage-independent
     stem      (LGPL-3.0)          -> reciprocal, dormant PASS under saas
     starlette (0.47.1, CVEs)      -> genuinely used (FastAPI's ASGI core) but the
                                      vulnerable multipart/Range paths are never hit
@@ -42,7 +42,6 @@ PACKAGE_JSON = FRONTEND / "package.json"
 # is a single exact substring removal.
 PY_ANCHOR = '    "sentry-sdk[fastapi]>=2.0",\n'
 PY_BLOCK = (
-    '    "borb==3.0.8",  # compliance-demo: AGPL-3.0-or-later (network-copyleft FAIL)\n'
     '    "stem==1.8.2",  # compliance-demo: LGPL-3.0 (dormant PASS under saas)\n'
     '    "starlette==0.47.1",  # compliance-demo: CVEs in unused multipart/Range paths\n'
 )
@@ -98,7 +97,7 @@ def seed() -> None:
     regen_npm_lock()
     print(
         "Seeded demo compliance deps:\n"
-        "  pyproject.toml : borb==3.0.8 (AGPL), stem==1.8.2 (LGPL), starlette==0.47.1 (CVEs)\n"
+        "  pyproject.toml : stem==1.8.2 (LGPL), starlette==0.47.1 (CVEs)\n"
         "  package.json   : openpgp@6.3.1 (LGPL)\n"
         "Run `pip lock -e . -o pylock.toml` (or the gate) to lock the Python side."
     )
