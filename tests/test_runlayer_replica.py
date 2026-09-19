@@ -1,5 +1,6 @@
 """Tests for append-only hash-chained audit log."""
 
+import json
 from pathlib import Path
 
 import pytest
@@ -93,6 +94,22 @@ def test_append_rejects_unnoticed_corrupt_tail(tmp_path: Path):
         log.append("hook_event", {"n": 2})
 
     assert log_path.read_text(encoding="utf-8") == valid_log + '{"truncated":'
+
+
+def test_append_rejects_unnoticed_hash_mismatch(tmp_path: Path):
+    log_path = tmp_path / "audit-log.jsonl"
+    log = AuditLog(log_path)
+    log.append("hook_event", {"n": 1})
+    tampered = log.read_all()[0]
+    tampered["event"]["n"] = 999
+    tampered_log = json.dumps(tampered, separators=(",", ":")) + "\n"
+    log_path.write_text(tampered_log, encoding="utf-8")
+
+    with pytest.raises(RuntimeError, match="audit log is corrupt: seq 1: hash mismatch"):
+        log.append("hook_event", {"n": 2})
+
+    assert log_path.read_text(encoding="utf-8") == tampered_log
+    assert log.read_all_with_status()[1] == "seq 1: hash mismatch (tampered?)"
 
 
 def test_delete_log_resets_chain(tmp_path: Path):
